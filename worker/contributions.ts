@@ -18,8 +18,18 @@ export type ContributionData = {
 }
 
 const api = 'https://api.github.com/repos/tomo-design-team/ui'
+const snapshotUrl = 'https://raw.githubusercontent.com/tomo-design-team/ui/contribution-data/contributions.json'
 const pageLimit = 3
 const day = 86_400_000
+const windowStart = (time: number) => new Date(Math.floor(time / day) * day - 89 * day)
+
+class UpstreamError extends Error {
+  status: number
+  constructor(status: number) {
+    super('GitHub returned ' + status)
+    this.status = status
+  }
+}
 
 // GitHub returns commit authors, email addresses, signatures, PR descriptions and
 // links together. Project each record onto the public fields before caching it.
@@ -42,6 +52,10 @@ function timestamp(value: string) {
   return new Date(value).toISOString()
 }
 
+function validSlug(slug: unknown): slug is string {
+  return typeof slug === 'string' && slug.length <= 128 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && isPublicText(slug)
+}
+
 // Only accept the two complete template rows together. Ignore the default
 // multiple-choice prompt, prose, links and ambiguous or malformed submissions.
 function pullMetadata(body: unknown): Pick<Pull, 'kind' | 'slug'> {
@@ -57,7 +71,7 @@ function pullMetadata(body: unknown): Pick<Pull, 'kind' | 'slug'> {
   }
   const kind = kinds.find(value => fields.get('Kind') === value)
   const slug = fields.get('Slug or name')
-  if (!kind || !slug || slug.length > 128 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !isPublicText(slug)) return {}
+  if (!kind || !validSlug(slug)) return {}
   return { kind, slug }
 }
 
@@ -67,7 +81,7 @@ export async function fetchContributions(options: Options = {}): Promise<Contrib
   const request = options.fetch ?? fetch
   const now = options.now ?? new Date()
   const updatedAt = now.toISOString()
-  const start = new Date(Math.floor(now.getTime() / day) * day - 89 * day)
+  const start = windowStart(now.getTime())
   const since = start.toISOString()
   const commits = new Map<string, Commit>()
   const pulls = new Map<number, Pull>()
@@ -87,7 +101,7 @@ export async function fetchContributions(options: Options = {}): Promise<Contrib
         // Reject 3xx below, without following the Location header.
         redirect: 'manual', signal,
       })
-      if (response.status !== 200) throw new Error('GitHub ' + kind + ' returned ' + response.status)
+      if (response.status !== 200) throw new UpstreamError(response.status)
       const rows: unknown = await response.json()
       if (!Array.isArray(rows)) throw new Error('Invalid GitHub response')
       for (const row of rows) {
@@ -123,6 +137,54 @@ export async function fetchContributions(options: Options = {}): Promise<Contrib
   }
 }
 
+// The scheduled Action uses fetchContributions directly. Treat the published
+// JSON as untrusted input and project every row again before serving it.
+async function fetchSnapshot(): Promise<ContributionData> {
+  const response = await fetch(snapshotUrl, { redirect: 'manual', signal: AbortSignal.timeout(4000) })
+  if (response.status !== 200) throw new Error('Snapshot unavailable')
+  const data: Partial<ContributionData> | null = await response.json()
+  if (!data || typeof data.updatedAt !== 'string' || typeof data.truncated !== 'boolean' ||
+      !Array.isArray(data.commits) || !Array.isArray(data.pulls) ||
+      data.commits.length > pageLimit * 100 || data.pulls.length > pageLimit * 100)
+    throw new Error('Invalid snapshot')
+
+  const updatedAt = timestamp(data.updatedAt)
+  const time = Date.parse(updatedAt)
+  const age = Date.now() - time
+  if (updatedAt !== data.updatedAt || age < 0 || age > 36 * 60 * 60 * 1000)
+    throw new Error('Invalid snapshot time')
+  const since = windowStart(time).toISOString()
+  function activity(row: Activity): Activity {
+    const date = timestamp(row.date)
+    const login = author({ login: row.author })
+    if (date !== row.date || date < since || date > updatedAt || typeof row.title !== 'string' ||
+        (row.author !== null && login === null))
+      throw new Error('Invalid snapshot activity')
+    return { date, title: title(row.title), author: login }
+  }
+
+  const hashes = new Set<string>()
+  const numbers = new Set<number>()
+  const commits = data.commits.map(row => {
+    if (typeof row.sha !== 'string' || !/^[a-f0-9]{40}$/.test(row.sha) || hashes.has(row.sha))
+      throw new Error('Invalid snapshot commit')
+    hashes.add(row.sha)
+    return { sha: row.sha, ...activity(row) }
+  })
+  const pulls = data.pulls.map(row => {
+    const { number, state, kind, slug } = row
+    if (!Number.isSafeInteger(number) || number <= 0 || numbers.has(number) ||
+        !['open', 'merged', 'closed'].includes(state))
+      throw new Error('Invalid snapshot pull request')
+    numbers.add(number)
+    const pull = { number, state, ...activity(row) }
+    if (kind === undefined && slug === undefined) return pull
+    if (!kind || !kinds.includes(kind) || !validSlug(slug)) throw new Error('Invalid snapshot metadata')
+    return { ...pull, kind, slug }
+  })
+  return { updatedAt, truncated: data.truncated, commits, pulls }
+}
+
 export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
@@ -135,12 +197,21 @@ export default {
     let response = await cache?.match(key).catch(() => undefined)
     if (!response) {
       try {
-        response = Response.json(await fetchContributions(), {
-          headers: { 'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff' },
+        const snapshot = await fetchSnapshot().catch(() => null)
+        response = Response.json(snapshot ?? await fetchContributions(), {
+          headers: {
+            'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff',
+            'X-Contributions-Source': snapshot ? 'actions' : 'github',
+          },
         })
         await cache?.put(key, response.clone()).catch(() => undefined)
-      } catch {
-        return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+      } catch (error) {
+        // Return a coarse failure category only, never the response body or request details.
+        const reason = error instanceof UpstreamError ? 'github-' + error.status :
+          error instanceof TypeError ? 'network' : 'unavailable'
+        return new Response(null, { status: 503, headers: {
+          'Cache-Control': 'no-store', 'X-Contributions-Error': reason,
+        } })
       }
     }
     return request.method === 'HEAD' ? new Response(null, { headers: response.headers }) : response

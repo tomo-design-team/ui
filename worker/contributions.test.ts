@@ -132,6 +132,13 @@ describe('public UI activity', () => {
 })
 
 describe('contribution endpoint', () => {
+  const snapshotUrl = 'https://raw.githubusercontent.com/tomo-design-team/ui/contribution-data/contributions.json'
+  const date = new Date(first).toISOString()
+  const entry = { sha, date, author: 'teammate', title: 'Fix tabs' }
+  const requestEntry = { date, number: 1, state: 'merged', author: 'agent[bot]', title: 'Improve focus',
+    kind: 'block', slug: 'user-card' }
+  const snapshot = { updatedAt: now.toISOString(), truncated: true, commits: [entry], pulls: [requestEntry] }
+
   it('accepts only GET and HEAD on the exact route, with a shared cache and no client headers', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(now)
@@ -147,11 +154,11 @@ describe('contribution endpoint', () => {
       }),
     }
     vi.stubGlobal('caches', { default: cache })
-    const request = vi.fn(async (url: string, init: RequestInit) => {
-      expect(url).not.toContain('private')
-      expect([...new Headers(init.headers).keys()].sort()).toEqual(['accept', 'user-agent'])
-      return Response.json([])
-    })
+    const request = vi.fn(async (_url: string, _init: RequestInit) => Response.json({
+      ...snapshot, private: 'internal details',
+      commits: [{ ...entry, email: 'private@example.org', title: 'Fix tabs private@example.org' }],
+      pulls: [{ ...requestEntry, body: 'private details', title: 'Cape integration' }],
+    }))
     vi.stubGlobal('fetch', request)
     expect((await worker.fetch(new Request(origin + '/'))).status).toBe(404)
     expect((await worker.fetch(new Request(origin, { method: 'POST' }))).status).toBe(405)
@@ -161,23 +168,90 @@ describe('contribution endpoint', () => {
     }))
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('public, max-age=900')
-    expect(await response.json()).toEqual({ updatedAt: now.toISOString(), truncated: false, commits: [], pulls: [] })
+    expect(response.headers.get('x-contributions-source')).toBe('actions')
+    expect(await response.json()).toEqual({
+      ...snapshot, commits: [{ ...entry, title: 'Fix tabs …' }], pulls: [{ ...requestEntry, title: '' }],
+    })
+    const [url, init] = request.mock.calls[0]
+    expect(url).toBe(snapshotUrl)
+    expect(init.redirect).toBe('manual')
+    expect(init.signal).toBeInstanceOf(AbortSignal)
+    expect([...new Headers(init.headers)]).toEqual([])
     const head = await worker.fetch(new Request(origin, { method: 'HEAD' }))
     expect(head.status).toBe(200)
+    expect(head.headers.get('x-contributions-source')).toBe('actions')
     expect(head.body).toBeNull()
     expect(await (await worker.fetch(new Request(origin + '?page=1'))).json()).toHaveProperty('updatedAt')
-    expect(request).toHaveBeenCalledTimes(2)
+    expect(request).toHaveBeenCalledOnce()
     expect(cache.put).toHaveBeenCalledTimes(1)
     expect(cache.match).toHaveBeenCalledTimes(3)
   })
 
+  it('accepts a snapshot up to and including 36 hours old', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(now.getTime() + 36 * 60 * 60 * 1000)
+    const request = vi.fn(async () => Response.json(snapshot))
+    vi.stubGlobal('fetch', request)
+    const response = await worker.fetch(new Request(origin))
+    expect(response.headers.get('x-contributions-source')).toBe('actions')
+    expect(await response.json()).toEqual(snapshot)
+    expect(request).toHaveBeenCalledOnce()
+  })
+
+  it('falls back to the public repository for stale, malformed or unavailable snapshots', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(now)
+    const invalid = [
+      { updatedAt: new Date(now.getTime() - 36 * 60 * 60 * 1000 - 1).toISOString() },
+      { updatedAt: new Date(now.getTime() + 1).toISOString() },
+      { updatedAt: 'invalid' }, { truncated: 0 }, { commits: null }, { pulls: {} },
+      { commits: [entry, entry] }, { commits: [{ ...entry, date: new Date(previous).toISOString() }] },
+      { commits: [{ ...entry, sha: 'invalid' }] }, { commits: [{ ...entry, author: { login: 'private' } }] },
+      { commits: [{ ...entry, title: 42 }] }, { pulls: [requestEntry, requestEntry] },
+      { pulls: [{ ...requestEntry, state: 'draft' }] }, { pulls: [{ ...requestEntry, number: -1 }] },
+      { pulls: [{ ...requestEntry, date: new Date(now.getTime() + 1).toISOString() }] },
+      { pulls: [{ ...requestEntry, kind: undefined }] }, { pulls: [{ ...requestEntry, slug: undefined }] },
+      { pulls: [{ ...requestEntry, slug: 'cape-widget' }] }, { pulls: [{ ...requestEntry, kind: 'unknown' }] },
+      { pulls: Array.from({ length: 301 }, (_, i) => ({ ...requestEntry, number: i + 1 })) },
+    ]
+    for (const problem of [
+      ...invalid.map(fields => Response.json({ ...snapshot, ...fields })),
+      new Response('{'), Response.redirect('https://other.example.org/never-follow'),
+      Response.json(snapshot, { status: 206 }), new TypeError('network failure'),
+    ]) {
+      const request = vi.fn(async (url: string, _init: RequestInit) => {
+        if (url !== snapshotUrl) return Response.json([])
+        if (problem instanceof Error) throw problem
+        return problem
+      })
+      vi.stubGlobal('fetch', request)
+      const response = await worker.fetch(new Request(origin + '?private=1', { headers: { Authorization: 'private' } }))
+      expect(response.headers.get('x-contributions-source')).toBe('github')
+      expect(response.headers.get('cache-control')).toBe('public, max-age=900')
+      expect(await response.json()).toEqual({ updatedAt: now.toISOString(), truncated: false, commits: [], pulls: [] })
+      expect(request).toHaveBeenCalledTimes(3)
+      for (const [url, init] of request.mock.calls.slice(1)) {
+        expect(url.startsWith('https://api.github.com/repos/tomo-design-team/ui/')).toBe(true)
+        expect(url).not.toContain('private')
+        expect([...new Headers(init.headers).keys()].sort()).toEqual(['accept', 'user-agent'])
+      }
+    }
+  })
+
   it('returns a safe non-cacheable error and retries on the next request', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(now)
     const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => undefined) }
     vi.stubGlobal('caches', { default: cache })
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json([])).mockRejectedValueOnce(new Error('private')))
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(snapshot))
+      .mockRejectedValueOnce(new Error('private'))
+      .mockResolvedValueOnce(new Response('private', { status: 403 }))
+      .mockResolvedValueOnce(Response.json([])))
     const response = await worker.fetch(new Request(origin))
     expect(response.status).toBe(503)
     expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('x-contributions-error')).toBe('github-403')
+    expect(response.headers.has('x-contributions-source')).toBe(false)
     expect(await response.text()).toBe('')
     expect(cache.put).not.toHaveBeenCalled()
     expect((await worker.fetch(new Request(origin))).status).toBe(200)
