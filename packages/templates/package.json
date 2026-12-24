@@ -1,0 +1,39 @@
+{
+  "name": "@tomo-design/templates",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "development": "./src/catalog.ts",
+      "import": "./dist/catalog.js"
+    }
+  },
+  "dependencies": {
+    "@tomo-design/blocks": "workspace:*",
+    "@tomo-design/motion": "workspace:*",
+    "@tomo-design/tokens": "workspace:*",
+    "@tomo-design/ui": "workspace:*",
+    "lucide-react": "^1.94.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

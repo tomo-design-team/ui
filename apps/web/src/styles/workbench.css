@@ -1,0 +1,223 @@
+.workbench-gallery {
+  width: min(1380px, 93%);
+  padding: clamp(26px, 3.2vw, 55px) 0 44px;
+}
+.gallery-heading,
+.gallery-bar,
+.gallery-notes,
+.gallery-notes a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gallery-heading,
+.gallery-notes {
+  flex-wrap: wrap;
+}
+.gallery-heading {
+  margin-bottom: 28px;
+}
+.gallery-heading h1 {
+  font-size: clamp(28px, 3vw, 39px);
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+.gallery-heading p,
+.gallery-notes,
+.gallery-body h2,
+.gallery-bar small {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.gallery-heading p {
+  margin-top: 8px;
+}
+.gallery-actions button {
+  min-height: 42px;
+  border-radius: 12px;
+  font-size: 14px;
+  background: #006be6;
+  color: white;
+  box-shadow:
+    inset 0 1px 0 #ffffff29,
+    0 2px 5px #006be623;
+}
+.gallery-body {
+  display: grid;
+  grid-template-columns: 186px minmax(0, 1fr);
+  gap: 28px;
+}
+.gallery-body aside {
+  padding-top: 7px;
+}
+.gallery-body h2 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 10px 7px;
+}
+.gallery-body button[data-frame-id] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  width: 100%;
+  padding: 0 11px;
+  font-size: 14px;
+  border-radius: 10px;
+  text-align: left;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.gallery-body button[data-frame-id]:hover {
+  background: var(--subtle);
+}
+.gallery-body button[data-frame-id][aria-pressed='true'] {
+  background: #007aff16;
+  color: #0763c9;
+  font-weight: 630;
+}
+.dark .gallery-body button[data-frame-id][aria-pressed='true'] {
+  background: #0787fb30;
+  color: #80c3ff;
+}
+.gallery-body button small {
+  margin-left: auto;
+  font: 11px var(--font-mono);
+  opacity: 0.75;
+}
+.gallery-stage {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--site-card);
+  border: 1px solid var(--site-hairline);
+  box-shadow: 0 12px 36px #1819200a;
+}
+.gallery-bar {
+  height: 51px;
+  padding: 0 12px 0 18px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--site-hairline);
+}
+.gallery-bar > span {
+  font-weight: 580;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gallery-bar small {
+  margin-left: 9px;
+  font-size: 11px;
+  font-weight: 400;
+}
+.gallery-bar .row {
+  gap: 2px;
+}
+.board-window {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 1.6;
+  width: 100%;
+  overflow: auto;
+  background: var(--canvas);
+}
+.board-window > div {
+  margin: auto;
+  overflow: hidden;
+  flex: none;
+}
+.board-window iframe {
+  border: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+  display: block;
+  max-width: none;
+  color-scheme: light;
+}
+.gallery-dialog[data-overlay] {
+  width: 97vw;
+  max-width: 1640px;
+  max-height: 98dvh;
+  padding: 16px;
+}
+.gallery-dialog .board-window {
+  aspect-ratio: auto;
+  height: calc(96dvh - 144px);
+  min-height: 96px;
+}
+.gallery-notes {
+  border-top: 1px solid var(--site-hairline);
+  margin-top: 28px;
+  padding-top: 19px;
+}
+.gallery-notes a {
+  gap: 6px;
+  font-weight: 550;
+  color: var(--fg);
+}
+@media (max-width: 1020px) {
+  .gallery-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .gallery-body aside {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 0;
+  }
+  .gallery-body h2,
+  .gallery-body button small {
+    display: none;
+  }
+  .gallery-body button[data-frame-id] {
+    justify-content: center;
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .gallery-heading {
+    margin-bottom: 18px;
+  }
+  .gallery-stage {
+    align-self: start;
+  }
+}
+@media (max-width: 610px) {
+  .gallery-heading {
+    gap: 16px;
+  }
+  .gallery-body button[data-frame-id] {
+    flex-direction: column;
+    min-height: 54px;
+    padding: 0 2px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .gallery-actions,
+  .gallery-actions button {
+    width: 100%;
+  }
+  .gallery-actions button {
+    padding: 0 7px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .gallery-bar {
+    padding: 0 4px 0 10px;
+    gap: 2px;
+  }
+  .gallery-bar small {
+    display: none;
+  }
+  .gallery-bar button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .gallery-notes {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+}

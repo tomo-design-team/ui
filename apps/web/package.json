@@ -1,0 +1,32 @@
+{
+  "name": "@tomo-design/web",
+  "version": "0.7.1",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tanstack/react-router": "^1.171.0",
+    "@tomo-design/blocks": "workspace:*",
+    "@tomo-design/cape-adapter": "workspace:*",
+    "@tomo-design/motion": "workspace:*",
+    "@tomo-design/registry": "workspace:*",
+    "@tomo-design/templates": "workspace:*",
+    "@tomo-design/tokens": "workspace:*",
+    "@tomo-design/ui": "workspace:*",
+    "lucide-react": "^1.94.0",
+    "motion": "^12.15.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@vitejs/plugin-react": "^4.5.2",
+    "tailwindcss": "^4.1.11",
+    "vite": "^6.3.5"
+  },
+  "scripts": {
+    "dev": "pnpm -w build:cli && vite --host 127.0.0.1 --port 5180",
+    "build": "pnpm -w build:cli && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4180",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

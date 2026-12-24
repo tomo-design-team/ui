@@ -1,0 +1,422 @@
+{
+  "name": "Tomo · 新版界面设计稿",
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "01 · 设计令牌与材质",
+      "themeId": "light",
+      "background": "#f4f4f6",
+      "frames": [
+        {
+          "id": "01",
+          "name": "01  页面属性与项目变量",
+          "width": 1440,
+          "height": 900,
+          "x": 0,
+          "y": 0,
+          "style": "workspace"
+        }
+      ]
+    },
+    {
+      "id": "page-2",
+      "name": "02 · 编辑器原子组件",
+      "themeId": "light",
+      "background": "#f4f4f6",
+      "frames": [
+        {
+          "id": "02",
+          "name": "02  文字编辑与字体浏览器",
+          "width": 1440,
+          "height": 900,
+          "x": 0,
+          "y": 0,
+          "style": "workspace",
+          "theme": "dark"
+        },
+        {
+          "id": "03",
+          "name": "03  Tomo 专属工作台构件",
+          "width": 1440,
+          "height": 900,
+          "x": 1560,
+          "y": 0,
+          "style": "workspace"
+        }
+      ]
+    },
+    {
+      "id": "page-3",
+      "name": "03 · 项目库与主工作台",
+      "themeId": "light",
+      "background": "#f4f4f6",
+      "frames": [
+        {
+          "id": "04",
+          "name": "04  项目库与文件夹",
+          "width": 1440,
+          "height": 900,
+          "x": 0,
+          "y": 0,
+          "style": "workspace"
+        },
+        {
+          "id": "05",
+          "name": "05  工作台（浅色 · 展开侧栏与文字编辑）",
+          "width": 1440,
+          "height": 900,
+          "x": 1560,
+          "y": 0,
+          "style": "workspace"
+        },
+        {
+          "id": "06",
+          "name": "06  工作台（深色 · 收起侧栏与多画板）",
+          "width": 1440,
+          "height": 900,
+          "x": 3120,
+          "y": 0,
+          "style": "workspace",
+          "theme": "dark"
+        }
+      ]
+    },
+    {
+      "id": "page-4",
+      "name": "04 · 协作、评论与本地 Create",
+      "themeId": "light",
+      "background": "#f4f4f6",
+      "frames": [
+        {
+          "id": "07",
+          "name": "07  画布区域批注与回复",
+          "width": 1440,
+          "height": 900,
+          "x": 0,
+          "y": 0,
+          "style": "workspace"
+        }
+      ]
+    },
+    {
+      "id": "page-5",
+      "name": "05 · 设置中心、MCP 与导出交付",
+      "themeId": "light",
+      "background": "#f4f4f6",
+      "frames": [
+        {
+          "id": "08",
+          "name": "08  设置 · 画布偏好",
+          "width": 1440,
+          "height": 900,
+          "x": 0,
+          "y": 0,
+          "style": "workspace",
+          "theme": "dark"
+        }
+      ]
+    }
+  ],
+  "tokens": {
+    "activeThemeId": "light",
+    "themes": [
+      {
+        "id": "light",
+        "name": "Light"
+      },
+      {
+        "id": "dark",
+        "name": "Dark"
+      }
+    ],
+    "tokens": [
+      {
+        "id": "accent",
+        "name": "--accent",
+        "group": "Accent",
+        "type": "color",
+        "value": "#007aff",
+        "themes": {
+          "dark": "#0787fb"
+        }
+      },
+      {
+        "id": "accent-line",
+        "name": "--accent-line",
+        "type": "color",
+        "value": "rgba(0, 122, 255, 0.34)"
+      },
+      {
+        "id": "accent-soft",
+        "name": "--accent-soft",
+        "group": "Accent",
+        "type": "color",
+        "value": "#ddebff",
+        "themes": {
+          "dark": "#204c78"
+        }
+      },
+      {
+        "id": "accent-text",
+        "name": "--accent-text",
+        "group": "Accent",
+        "type": "color",
+        "value": "#0062cc",
+        "themes": {
+          "dark": "#64b5ff"
+        }
+      },
+      {
+        "id": "bg-canvas",
+        "name": "--bg-canvas",
+        "group": "Chrome",
+        "type": "color",
+        "value": "#f4f4f6",
+        "themes": {
+          "dark": "#1e1e20"
+        }
+      },
+      {
+        "id": "bg-chrome",
+        "name": "--bg-chrome",
+        "group": "Chrome",
+        "type": "color",
+        "value": "rgba(249,249,250,0.94)",
+        "themes": {
+          "dark": "#302f34"
+        }
+      },
+      {
+        "id": "border",
+        "name": "--border",
+        "group": "Surface",
+        "type": "color",
+        "value": "rgba(22,22,33,0.085)",
+        "themes": {
+          "dark": "rgba(255,255,255,0.095)"
+        }
+      },
+      {
+        "id": "border-strong",
+        "name": "--border-strong",
+        "type": "color",
+        "value": "rgba(22, 22, 33, 0.14)"
+      },
+      {
+        "id": "danger",
+        "name": "--danger",
+        "group": "Status",
+        "type": "color",
+        "value": "#dc3831",
+        "themes": {
+          "dark": "#ff6961"
+        }
+      },
+      {
+        "id": "danger-soft",
+        "name": "--danger-soft",
+        "type": "color",
+        "value": "rgba(220, 56, 49, 0.11)"
+      },
+      {
+        "id": "fg",
+        "name": "--fg",
+        "group": "Text",
+        "type": "color",
+        "value": "#1d1d20",
+        "themes": {
+          "dark": "#f8f8fa"
+        }
+      },
+      {
+        "id": "fg-muted",
+        "name": "--fg-muted",
+        "group": "Text",
+        "type": "color",
+        "value": "#484850",
+        "themes": {
+          "dark": "#cdccd0"
+        }
+      },
+      {
+        "id": "fg-subtle",
+        "name": "--fg-subtle",
+        "group": "Text",
+        "type": "color",
+        "value": "#6e6e76",
+        "themes": {
+          "dark": "#acacb2"
+        }
+      },
+      {
+        "id": "font",
+        "name": "--font",
+        "type": "font",
+        "value": "\"Inter\", -apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif"
+      },
+      {
+        "id": "mono",
+        "name": "--mono",
+        "type": "font",
+        "value": "\"SF Mono\", ui-monospace, Menlo, monospace"
+      },
+      {
+        "id": "radius-lg",
+        "name": "--radius-lg",
+        "group": "Surface",
+        "type": "number",
+        "value": "18px"
+      },
+      {
+        "id": "radius-md",
+        "name": "--radius-md",
+        "group": "Surface",
+        "type": "number",
+        "value": "12px"
+      },
+      {
+        "id": "radius-pill",
+        "name": "--radius-pill",
+        "type": "number",
+        "value": "999px"
+      },
+      {
+        "id": "radius-sm",
+        "name": "--radius-sm",
+        "group": "Surface",
+        "type": "number",
+        "value": "8px"
+      },
+      {
+        "id": "shadow-card",
+        "name": "--shadow-card",
+        "type": "string",
+        "value": "0 1px 2px rgba(29,29,32,0.05), 0 8px 24px -10px rgba(29,29,32,0.08)"
+      },
+      {
+        "id": "shadow-float",
+        "name": "--shadow-float",
+        "type": "string",
+        "value": "0 2px 6px rgba(22,22,28,0.08), 0 18px 42px -12px rgba(22,22,28,0.20), inset 0 1px 0 rgba(255,255,255,0.85)"
+      },
+      {
+        "id": "shadow-floating",
+        "name": "--shadow-floating",
+        "type": "string",
+        "value": "0 2px 8px rgba(29,29,32,0.08), 0 18px 42px -10px rgba(29,29,32,0.16)"
+      },
+      {
+        "id": "shadow-island",
+        "name": "--shadow-island",
+        "type": "string",
+        "value": "0 1px 2px rgba(22,22,28,0.06), 0 12px 32px -12px rgba(22,22,28,0.14), inset 0 1px 0 rgba(255,255,255,0.75)"
+      },
+      {
+        "id": "success",
+        "name": "--success",
+        "group": "Status",
+        "type": "color",
+        "value": "#23854e",
+        "themes": {
+          "dark": "#46c978"
+        }
+      },
+      {
+        "id": "success-soft",
+        "name": "--success-soft",
+        "type": "color",
+        "value": "rgba(35, 133, 78, 0.12)"
+      },
+      {
+        "id": "surface-chrome",
+        "name": "--surface-chrome",
+        "type": "color",
+        "value": "#f9f9fa"
+      },
+      {
+        "id": "surface-control",
+        "name": "--surface-control",
+        "group": "Surface",
+        "type": "color",
+        "value": "rgba(255,255,255,0.92)",
+        "themes": {
+          "dark": "#404042"
+        }
+      },
+      {
+        "id": "surface-field",
+        "name": "--surface-field",
+        "type": "color",
+        "value": "#e9e9ec"
+      },
+      {
+        "id": "surface-float",
+        "name": "--surface-float",
+        "type": "color",
+        "value": "rgba(252, 252, 254, 0.90)"
+      },
+      {
+        "id": "surface-floating",
+        "name": "--surface-floating",
+        "group": "Surface",
+        "type": "color",
+        "value": "rgba(252,252,254,0.90)",
+        "themes": {
+          "dark": "rgba(54,54,60,0.90)"
+        }
+      },
+      {
+        "id": "surface-inset",
+        "name": "--surface-inset",
+        "group": "Surface",
+        "type": "color",
+        "value": "#e9e9ec",
+        "themes": {
+          "dark": "rgba(255,255,255,0.08)"
+        }
+      },
+      {
+        "id": "surface-panel",
+        "name": "--surface-panel",
+        "type": "color",
+        "value": "rgba(251, 251, 253, 0.72)"
+      },
+      {
+        "id": "surface-regular",
+        "name": "--surface-regular",
+        "group": "Surface",
+        "type": "color",
+        "value": "rgba(251,251,253,0.72)",
+        "themes": {
+          "dark": "rgba(48,47,52,0.78)"
+        }
+      },
+      {
+        "id": "surface-solid",
+        "name": "--surface-solid",
+        "group": "Surface",
+        "type": "color",
+        "value": "#ffffff",
+        "themes": {
+          "dark": "#323236"
+        }
+      },
+      {
+        "id": "warning",
+        "name": "--warning",
+        "group": "Status",
+        "type": "color",
+        "value": "#d98b08",
+        "themes": {
+          "dark": "#ffbf3d"
+        }
+      },
+      {
+        "id": "warning-soft",
+        "name": "--warning-soft",
+        "type": "color",
+        "value": "rgba(217, 139, 8, 0.13)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+/components / 200
+/blocks / 200
+/templates / 200
+/docs / 200
+/friends / 200
+/assistant / 200
+/workbench / 200
+/playground / 200
+/components/* / 200
+/blocks/* / 200
+/templates/* / 200
+/docs/* / 200

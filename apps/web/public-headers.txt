@@ -1,0 +1,6 @@
+/r/*
+  Access-Control-Allow-Origin: *
+/registry.json
+  Access-Control-Allow-Origin: *
+/SKILL.md
+  Content-Type: text/markdown; charset=utf-8

@@ -1,0 +1,35 @@
+{
+  "name": "tomo-ui",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "scripts": {
+    "dev": "pnpm --filter @tomo-design/web dev",
+    "build:cli": "pnpm build:packages && pnpm build:registry && node scripts/build-cli.mjs",
+    "cli": ".artifacts/tomo-ui",
+    "test:cli": "cd cli && go test ./... && go vet ./...",
+    "verify:cli": "(cd cli && go test -tags=integration -count=1 -v ./internal/release) && node scripts/verify-brand-cli.mjs",
+    "build": "pnpm --filter @tomo-design/web build",
+    "build:packages": "pnpm --filter @tomo-design/tokens build && pnpm --filter @tomo-design/motion build && pnpm --filter @tomo-design/ui build && pnpm --filter @tomo-design/cape-adapter build && pnpm --filter @tomo-design/blocks build && pnpm --filter @tomo-design/templates build && pnpm --filter @tomo-design/registry build && pnpm --filter @tomo-design/mcp build",
+    "build:public": "TOMO_UI_PUBLIC=1 TOMO_UI_SITE_URL=https://tomo.kenvoai.com VITE_BASE_PATH=/ VITE_HASH_ROUTER=0 VITE_OSS_SINGLE=0 VITE_OUT_DIR=dist-public pnpm build && node scripts/verify-public.mjs",
+    "verify:public": "node scripts/verify-public.mjs",
+    "verify:public:web": "node scripts/verify-public-web.mjs",
+    "build:oss": "VITE_BASE_PATH=./ VITE_HASH_ROUTER=1 VITE_OSS_SINGLE=1 VITE_OUT_DIR=dist-oss pnpm --filter @tomo-design/web build && node scripts/pack-oss-bundle.mjs",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "build:registry": "node --experimental-strip-types scripts/build-registry.ts",
+    "build:tomo": "node scripts/build-cape-showcase.mjs",
+    "verify:tomo": "node --import /Users/Bigo/Desktop/develop/tomo/scripts/node-alias-loader.mjs scripts/verify-cape.mjs",
+    "build:cape": "node scripts/build-cape-showcase.mjs",
+    "verify:cape": "node --import /Users/Bigo/Desktop/develop/tomo/scripts/node-alias-loader.mjs scripts/verify-cape.mjs",
+    "verify:web": "node scripts/verify-web.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "playwright": "1.62.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

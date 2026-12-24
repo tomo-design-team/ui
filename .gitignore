@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-oss/
+dist-public/
+.wrangler/
+.artifacts/
+*.tsbuildinfo
+.DS_Store
+.env
+.env.*
+coverage/
+apps/web/public/registry.json
+apps/web/public/r/
+apps/web/public/llms.txt
+cli/assets/*.gz
+/cli/tomo-ui
+/cli/tomo-ui.exe

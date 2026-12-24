@@ -1,0 +1,38 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import '@tomo-design/tokens/styles/tomo-ui.css';
+@source '../../../packages/ui/src';
+@source '../../../packages/blocks/src/ApprovalRequest.tsx';
+@source '../../../packages/blocks/src/shared.tsx';
+@source '../src/pages/FriendsPage.tsx';
+@source '../src/pages/AssistantPage.tsx';
+
+/* Keep resets local to the exported scenes, without resetting the host app. */
+@layer base {
+  .tomo-demo {
+    --site-hairline: var(--edge);
+    color: var(--fg);
+    font: calc(14px * var(--tomo-scale)) / 1.55 var(--tomo-font);
+  }
+  .tomo-demo, .tomo-demo *, .tomo-demo ::before, .tomo-demo ::after {
+    box-sizing: border-box;
+    border: 0 solid;
+    padding: 0;
+    margin: 0;
+  }
+  .tomo-demo :is(h1, h2, h3, button, input, textarea) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  .tomo-demo :is(button, [role='button']):enabled { cursor: pointer; }
+  .tomo-demo :is(button, [role='button']):focus-visible { outline: 2px solid var(--select); outline-offset: 3px; }
+  .tomo-demo :is(img, svg) { display: block; vertical-align: middle; }
+  .tomo-demo [hidden] { display: none !important; }
+  .tomo-demo :is(ol, ul) { list-style: none; }
+}
+@layer components {
+  .tomo-demo :is(.row, .between) { display: flex; align-items: center; gap: 10px; }
+  .tomo-demo .between { justify-content: space-between; }
+}
