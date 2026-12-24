@@ -18,6 +18,7 @@ export const primaryLinks = [
   ['/templates', '模板', 'Templates'],
   ['/docs', '文档', 'Docs'],
   ['/docs/cli', 'CLI', 'CLI'],
+  ['/contributions', '贡献', 'Contributions'],
 ]
 export const exploreLinks = [
   ['/workbench', '工作台', 'Workbench'],
@@ -50,6 +51,7 @@ export const searchIndex = Object.entries({ ...catalogs, docs }).flatMap(([kind,
     ].join(' ').toLowerCase(),
   }))
 }).concat(
+  { name: '贡献看板', nameEn: 'Contributions', path: '/contributions', section: '社区', sectionEn: 'Community', terms: '贡献看板 贡献者 统计 投稿 提交 合并 趋势 组件 回流 github pr commits pull requests contributors contributions dashboard community' },
   { name: 'Tomo Friends', nameEn: 'Tomo Friends', path: '/friends', section: '角色', sectionEn: 'Friends', terms: 'tomo friends tomo-friends 角色 头像 品牌 兔子 ip avatar 空工作区 搜索无结果 empty no results' },
   { name: 'Tomo 助手', nameEn: 'Tomo Assistant', path: '/assistant', section: '演示', sectionEn: 'Demo', terms: 'tomo assistant tomo-assistant agent ai 助手 审阅 代码 图表 运行示例 review chart' },
   { name: '外观实验室', nameEn: 'Appearance playground', path: '/playground', section: '实验室', sectionEn: 'Playground', terms: 'playground 实验室 主题 风格 外观 对照 standard glass studio compare theme styles tokens' },

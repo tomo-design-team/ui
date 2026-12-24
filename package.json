@@ -10,6 +10,7 @@
     "test:cli": "cd cli && go test ./... && go vet ./...",
     "verify:cli": "(cd cli && go test -tags=integration -count=1 -v ./internal/release) && node scripts/verify-brand-cli.mjs",
     "build": "pnpm --filter @tomo-design/web build",
+    "snapshot:contributions": "node --experimental-strip-types scripts/snapshot-contributions.mjs",
     "build:packages": "pnpm --filter @tomo-design/tokens build && pnpm --filter @tomo-design/motion build && pnpm --filter @tomo-design/ui build && pnpm --filter @tomo-design/cape-adapter build && pnpm --filter @tomo-design/blocks build && pnpm --filter @tomo-design/templates build && pnpm --filter @tomo-design/registry build && pnpm --filter @tomo-design/mcp build",
     "build:public": "TOMO_UI_PUBLIC=1 TOMO_UI_SITE_URL=https://tomo.kenvoai.com VITE_BASE_PATH=/ VITE_HASH_ROUTER=0 VITE_OSS_SINGLE=0 VITE_OUT_DIR=dist-public pnpm build && node scripts/verify-public.mjs",
     "verify:public": "node scripts/verify-public.mjs",

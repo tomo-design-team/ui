@@ -67,6 +67,7 @@ const DocsPage = deferredPage(() => import('./pages/DocsPage').then(m => m.DocsP
 const PlaygroundPage = deferredPage(() => import('./pages/PlaygroundPage').then(m => m.PlaygroundPage), '实验室', 'Playground')
 const pages = {
   '/': HomePage,
+  '/contributions': deferredPage(() => import('./pages/ContributionsPage').then(m => m.default), '贡献看板', 'Contributions'),
   '/friends': deferredPage(() => import('./pages/FriendsPage').then(m => m.default), 'Tomo Friends', 'Tomo Friends'),
   '/assistant': deferredPage(() => import('./pages/AssistantPage').then(m => m.default), '助手演示', 'Tomo Assistant'),
   '/workbench': deferredPage(() => import('./pages/WorkbenchPage').then(m => m.default), '工作台画板', 'Workbench'),

@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib'
 const skill = () => readFileSync(new URL('../../packages/mcp/skills/tomo-ui/SKILL.md', import.meta.url))
 const artifact = (name: string) => readFileSync(new URL('../../.artifacts/' + name, import.meta.url))
 const { versions, version, downloads } = JSON.parse(artifact('site-meta.json').toString())
+const snapshot = new URL('../../.artifacts/contributions.json', import.meta.url)
 
 // Keep the standalone executable out of the browser bundle. The design data is
 // also consumed by the offline CLI and can be lazy-loaded by the web build.
@@ -109,6 +110,8 @@ export default defineConfig({
   base: ossSingle ? './' : process.env.VITE_BASE_PATH || '/',
   plugins: [tailwindcss(), react(), catalogIndex(), showcaseFiles()],
   define: {
+    __TOMO_CONTRIBUTIONS__: existsSync(snapshot) ? JSON.stringify(JSON.parse(readFileSync(snapshot, 'utf8'))) : 'null',
+    __TOMO_CONTRIBUTIONS_API__: process.env.TOMO_UI_PUBLIC === '1',
     __TOMO_SOURCE_INFO__: JSON.stringify(versions),
     __TOMO_RELEASE__: JSON.stringify({ version, downloads, updatedAt: new Date().toISOString() }),
   },

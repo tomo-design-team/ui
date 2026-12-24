@@ -21,6 +21,9 @@
 | 12 | 右下角调色盘与首页插画避让 | 官网 | v0.6.2 | `apps/web/src/components/AppearancePopover.tsx`、`apps/web/src/styles/` |
 | 13 | 双语排版、调色盘滚动定位与首屏资源 | 组件、官网与导出 | v0.7.0 | `packages/{tokens,ui,cape-adapter}/`、`apps/web/`、`scripts/pack-oss-bundle.mjs` |
 | 13.1 | 官网首屏分包与独立外网发布 | 官网与工具 | v0.7.1 | `apps/web/`、`scripts/`、`cli/`、`wrangler.jsonc` |
+| 14 | npm Scope 迁移 | 包与工具 | @tomo-design | `packages/`、`apps/web/`、`scripts/` |
+| 15 | 组件贡献与 Agent 投稿 | 社区与工具 | 贡献指南 | `CONTRIBUTING.md`、`packages/mcp/` |
+| 16 | GitHub 贡献看板 | 官网与社区 | 2026-12-24 | `apps/web/src/pages/ContributionsPage.tsx`、`worker/contributions.ts` |
 
 ---
 
@@ -369,3 +372,11 @@
 - `AGENTS.md`、`README.md` 和官网 `apps/web/src/pages/{DocsPage,CliGuide}.tsx` 指向投稿步骤。`CONTRIBUTING.md` 说明源文件位置与验证方式，`.github/PULL_REQUEST_TEMPLATE.md` 收集使用场景、兼容性与验证结果。
 - `packages/mcp/skills/tomo-ui/SKILL.md` 是 Agent 投稿步骤的来源。`packages/mcp/src/{skills,llms}.ts` 注册并提示 `contribute` 主题，`mcp.test.ts` 验证 MCP 调用与章节边界。默认生成本地补丁和 PR 草稿，上传、推送和开 PR 以用户授权为准。
 - 执行 `pnpm build:packages && pnpm build:registry && pnpm typecheck && pnpm test`，公开构建另验 `pnpm build:public` 与 `pnpm verify:public:web`。如需回退，一起撤回投稿入口、主题注册、模板和对应测试，重新构建并重启 MCP。现有组件与离线包格式无需迁移。
+
+## 16. GitHub 贡献看板
+
+为追踪跨项目回流的组件，Tomo UI 增加公开仓库的贡献统计、PR 关联和投稿入口。扩展范围是官网与 GitHub 数据接入，沿用 UI Stacks 对齐的基础控件、主题变量和动效。官网组合已有的 StatCard、SegmentedControl、MetricTrendChart 和品牌插画，英文首页在窄平板上缩小导航间距和字号，以容纳新增入口。
+
+- `apps/web/src/{main.tsx,catalog.ts,contributions.ts,pages/ContributionsPage.tsx,styles/contributions.css,styles/home.css}` 与 `apps/web/public-redirects.txt` 提供中英文入口、直达与刷新。按 UTC 日聚合提交与新建 PR，按当前状态分类，目录统计直接读三个 catalog。贡献指南、PR 模板和 Agent Skill 约定单个 kind 和 slug。
+- `wrangler.jsonc` 与 `worker/contributions.ts` 在外网站点增加只读同源接口，限定公开 UI 仓库。只保留活动标识、日期、可展示的标题和账号、PR 状态及有效的模板字段。通过 `scripts/public-text.mjs` 与公开构建共用文本检查。由 `scripts/snapshot-contributions.mjs` 和 `apps/web/vite.config.ts` 提供可选的构建快照。静态离线版本不请求接口。
+- 运行 `pnpm typecheck`、`pnpm test` 与 README 中的外网构建和校验，部署后用 `node scripts/verify-public-web.mjs --live` 核验。回退时一起恢复前一版静态站点和 Worker 配置，无需迁移用户数据或变更 GitHub 权限。

@@ -1,5 +1,7 @@
 ## Summary
 
+<!-- Keep one Kind. Enter a single kebab-case identifier after Slug or name.
+     The contributions dashboard uses both fields to match this PR to the catalog. -->
 - **Kind**  `component` | `block` | `template` | `tokens` | `docs`
 - **Slug or name**
 - **Use case** (anonymized, public credit optional)

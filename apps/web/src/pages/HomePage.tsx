@@ -329,6 +329,8 @@ export function HomePage() {
         ))}
       </div>
       <div className="contribute">
+        <Link to="/contributions" className="text-link">{t("查看贡献看板", "View contributions")}</Link>
+        <span aria-hidden="true"> · </span>
         <Link to="/docs/cli" className="text-link">{t("用 CLI 贡献组件和区块 →", "Contribute components and blocks with the CLI →")}</Link>
       </div>
       <section className="channels">

@@ -192,6 +192,10 @@ export default function App() {
       <p>{t('静态检查不会执行源文件。打包前请移除私有数据和凭据，并确认素材可以分享。', 'Static checks never execute the source. Remove private data and credentials and check that you can share all assets before packaging.')}</p>
       <h2>{t('交给维护者审核', 'Submit for review')}</h2>
       <p>
+        <Link to="/contributions">{t('查看贡献看板', 'View contributions')}</Link>
+        {t('，了解最近的提交和 PR。', ' to see recent commits and pull requests.')}
+      </p>
+      <p>
         {t('按 ', 'Follow the ')}
         <a href="https://github.com/tomo-design-team/ui/blob/main/CONTRIBUTING.md">
           {t('Tomo UI 贡献指南', 'Tomo UI contribution guide')}

@@ -50,4 +50,11 @@ Review the diff, commit metadata, logs and screenshots. Remove secrets, internal
 
 Target [tomo-design-team/ui](https://github.com/tomo-design-team/ui) on `main` and fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Include the slug, usage example, API and dependency changes, and verification results. A maintainer reviews the change before it enters the library.
 
+The [contributions dashboard](https://tomo.kenvoai.com/contributions) groups PRs by creation date and shows their current status. Keep one kind and one kebab-case identifier on the two template lines so the dashboard can match your PR to the catalog.
+
+```md
+- **Kind** component
+- **Slug or name** button
+```
+
 By submitting a PR, you confirm you have the right to share your contribution under the [MIT License](LICENSE).

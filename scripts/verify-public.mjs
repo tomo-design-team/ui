@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { readZip, unpackTomoArchive } from '../packages/cape-adapter/dist/browser.js'
+import { isPublicText } from './public-text.mjs'
 
 const root = 'apps/web/dist-public'
 const origin = 'https://tomo.kenvoai.com'
@@ -13,9 +14,7 @@ const { downloads } = JSON.parse(readFileSync('.artifacts/site-meta.json'))
 const entries = readdirSync(root, { recursive: true }).filter(path => statSync(join(root, path)).isFile())
 const files = new Set(entries)
 function check(label, text) {
-  // Escape/escapeKey and landscape are not references to the previous format.
-  if (/cape|git\.sysop|bigo\.inner|bigo-agent-oss|\/Users\/|tomo-ui\.dev|\/fs\/p\/tomo|\b127\.0\.0\.1:\d+/i.test(
-    text.replace(/escape|landscape/gi, '')))
+  if (!isPublicText(text))
     throw new Error('Unexpected private or legacy reference in ' + label)
 }
 assert.equal(registry.homepage, origin)

@@ -1,0 +1,146 @@
+import { isPublicText } from '../scripts/public-text.mjs'
+
+type Activity = { date: string, title: string, author: string | null }
+type Commit = Activity & { sha: string }
+const kinds = ['component', 'block', 'template', 'tokens', 'docs'] as const
+type Pull = Activity & {
+  number: number
+  state: 'open' | 'merged' | 'closed'
+  kind?: typeof kinds[number]
+  slug?: string
+}
+
+export type ContributionData = {
+  updatedAt: string
+  truncated: boolean
+  commits: Commit[]
+  pulls: Pull[]
+}
+
+const api = 'https://api.github.com/repos/tomo-design-team/ui'
+const pageLimit = 3
+const day = 86_400_000
+
+// GitHub returns commit authors, email addresses, signatures, PR descriptions and
+// links together. Project each record onto the public fields before caching it.
+function author(user: { login?: unknown, type?: unknown } | null): string | null {
+  const login = user?.login
+  if (typeof login !== 'string' || !/^[a-z\d][a-z\d_-]{0,99}(?:\[bot\])?$/i.test(login) || !isPublicText(login)) return null
+  return user?.type === 'Bot' && !login.endsWith('[bot]') ? login + '[bot]' : login
+}
+
+function title(message: string): string {
+  const line = message.slice(0, 512).split(/[\r\n\u2028\u2029]/, 1)[0]
+    .replace(/(?:[a-z][\w+.-]*:\/\/|\/\/|www\.)\S+|\S+@\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b\S*/gi, '…')
+    .replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim()
+  const result = Array.from(line).slice(0, 120).join('')
+  return isPublicText(result) ? result : ''
+}
+
+function timestamp(value: string) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value)) throw new Error('Invalid activity date')
+  return new Date(value).toISOString()
+}
+
+// Only accept the two complete template rows together. Ignore the default
+// multiple-choice prompt, prose, links and ambiguous or malformed submissions.
+function pullMetadata(body: unknown): Pick<Pull, 'kind' | 'slug'> {
+  if (typeof body !== 'string') return {}
+  const lines = body.split(/\r?\n/)
+  const fields = new Map<string, string>()
+  for (const line of lines) {
+    if (line.length > 200) continue
+    const row = /^\s*-\s+(?:\*\*)?(Kind|Slug or name):?(?:\*\*)?(?:\s*:\s*|\s+)(`?)([a-z0-9-]+)\2\s*$/.exec(line)
+    if (!row) continue
+    if (fields.has(row[1])) return {}
+    fields.set(row[1], row[3])
+  }
+  const kind = kinds.find(value => fields.get('Kind') === value)
+  const slug = fields.get('Slug or name')
+  if (!kind || !slug || slug.length > 128 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !isPublicText(slug)) return {}
+  return { kind, slug }
+}
+
+type Options = { fetch?: typeof fetch, now?: Date }
+
+export async function fetchContributions(options: Options = {}): Promise<ContributionData> {
+  const request = options.fetch ?? fetch
+  const now = options.now ?? new Date()
+  const updatedAt = now.toISOString()
+  const start = new Date(Math.floor(now.getTime() / day) * day - 89 * day)
+  const since = start.toISOString()
+  const commits = new Map<string, Commit>()
+  const pulls = new Map<number, Pull>()
+  const signal = AbortSignal.timeout(10_000)
+
+  async function collect(kind: 'commits' | 'pulls'): Promise<boolean> {
+    // Include the whole boundary second even if GitHub treats 'since' as exclusive.
+    const query = kind === 'commits'
+      ? new URLSearchParams({ sha: 'main', since: new Date(start.getTime() - 1000).toISOString() })
+      : new URLSearchParams({ base: 'main', state: 'all', sort: 'created', direction: 'desc' })
+    query.set('per_page', '100')
+    for (let page = 1; page <= pageLimit; page++) {
+      query.set('page', String(page))
+      const response = await request(api + '/' + kind + '?' + query, {
+        headers: { 'User-Agent': 'Tomo-UI-Contributions', Accept: 'application/vnd.github+json' },
+        redirect: 'error', signal,
+      })
+      if (response.status !== 200) throw new Error('GitHub ' + kind + ' returned ' + response.status)
+      const rows: unknown = await response.json()
+      if (!Array.isArray(rows)) throw new Error('Invalid GitHub response')
+      for (const row of rows) {
+        if (kind === 'commits') {
+          const date = timestamp(row.commit.committer.date)
+          if (date < since || date > updatedAt) continue
+          if (typeof row.sha !== 'string' || !/^[a-f0-9]{40}$/.test(row.sha)) throw new Error('Invalid commit')
+          commits.set(row.sha, { sha: row.sha, date, title: title(row.commit.message), author: author(row.author) })
+        } else {
+          const date = timestamp(row.created_at)
+          if (date < since) return false // Sorted by creation date, newest first.
+          if (date > updatedAt) continue
+          if (!Number.isSafeInteger(row.number) || row.number <= 0 || !['open', 'closed'].includes(row.state))
+            throw new Error('Invalid pull request')
+          pulls.set(row.number, {
+            number: row.number, date, title: title(row.title), author: author(row.user),
+            state: row.merged_at ? 'merged' : row.state,
+            ...pullMetadata(row.body),
+          })
+        }
+      }
+      // Never follow an upstream URL. Only the presence of the next relation matters.
+      if (!/\brel="next"/i.test(response.headers.get('Link') ?? '')) return false
+    }
+    return true
+  }
+
+  const results = await Promise.all([collect('commits'), collect('pulls')])
+  const newest = (a: Activity, b: Activity) => b.date.localeCompare(a.date)
+  return {
+    updatedAt, truncated: results.some(Boolean),
+    commits: [...commits.values()].sort(newest), pulls: [...pulls.values()].sort(newest),
+  }
+}
+
+export default {
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url)
+    if (url.pathname !== '/api/contributions') return new Response(null, { status: 404 })
+    if (request.method !== 'GET' && request.method !== 'HEAD')
+      return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } })
+
+    const cache = (globalThis.caches as (CacheStorage & { default?: Cache }) | undefined)?.default
+    const key = new Request(url.origin + url.pathname)
+    let response = await cache?.match(key).catch(() => undefined)
+    if (!response) {
+      try {
+        response = Response.json(await fetchContributions(), {
+          headers: { 'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff' },
+        })
+        await cache?.put(key, response.clone()).catch(() => undefined)
+      } catch {
+        return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+      }
+    }
+    return request.method === 'HEAD' ? new Response(null, { headers: response.headers }) : response
+  },
+}

@@ -1790,7 +1790,7 @@ async function run() {
     }
 
     // Keep frequently used destinations in the header and demos in the footer.
-    assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['组件', '区块', '模板', '文档', 'CLI'])
+    assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['组件', '区块', '模板', '文档', 'CLI', '贡献'])
     const navigation = page.getByRole('navigation', { name: '更多资源' })
     assert.deepEqual((await navigation.getByRole('link').allTextContents()).slice(0, 4), ['工作台', '实验室', '角色', '助手'])
     await navigation.getByRole('link', { name: '工作台', exact: true }).click()

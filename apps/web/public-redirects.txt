@@ -1,4 +1,5 @@
 /components / 200
+/contributions / 200
 /blocks / 200
 /templates / 200
 /docs / 200
