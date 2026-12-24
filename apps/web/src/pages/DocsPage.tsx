@@ -269,7 +269,8 @@ install_command({"slug":"tomo-brand"})`}
         {t(' 或查看 ', ' or browse the ')}
         <a href={import.meta.env.BASE_URL + 'llms.txt'}>llms.txt</a>
         {t(' 索引。通过 get_skill 读取 core，再按需选择 brand、theming、glass、', ' index. Use get_skill for core, then choose brand, theming, glass, ')}
-        <Link to="/docs/mobile">mobile</Link>{t('、tomo-sync 或 verify。', ', tomo-sync or verify as needed.')}
+        <Link to="/docs/mobile">mobile</Link>{t('、tomo-sync、', ', tomo-sync, ')}
+        <Link to="/docs/cli">contribute</Link>{t(' 或 verify。', ' or verify as needed.')}
       </p>
       <CodeBlock
         language="Prompt"

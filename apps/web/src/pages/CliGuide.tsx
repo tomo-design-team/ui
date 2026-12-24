@@ -192,10 +192,19 @@ export default function App() {
       <p>{t('静态检查不会执行源文件。打包前请移除私有数据和凭据，并确认素材可以分享。', 'Static checks never execute the source. Remove private data and credentials and check that you can share all assets before packaging.')}</p>
       <h2>{t('交给维护者审核', 'Submit for review')}</h2>
       <p>
+        {t('按 ', 'Follow the ')}
+        <a href="https://github.com/tomo-design-team/ui/blob/main/CONTRIBUTING.md">
+          {t('Tomo UI 贡献指南', 'Tomo UI contribution guide')}
+        </a>
         {t(
-          '在 Tomo UI 仓库创建合并请求，附上贡献包或可直接审阅的源码，说明适用场景、依赖和验证方式。多文件组件请一并提供依赖、示例和测试。维护者复核后才会收录和发布。CLI 本身不会上传文件。',
-          'Open a merge request in the Tomo UI repository with the ZIP or source files. Describe the use case, dependencies and verification steps. Include dependencies, examples and tests for multi-file components. Maintainers review contributions before publishing. The CLI never uploads files.',
+          ' 准备一个 PR，说明可复用的场景、依赖、使用示例和验证结果。多文件组件请一起提交相关源码和测试。CLI 不会上传文件。',
+          ' to prepare one PR with a use case, dependencies, an example and verification results. Include related source files and tests for multi-file components. The CLI never uploads files.',
         )}
+      </p>
+      <p>
+        {t('使用 Agent 时，调用 ', 'With an agent, call ')}
+        <code>{'get_skill({"topic":"contribute"})'}</code>
+        {t(' 准备本地补丁和 PR 草稿，检查差异和截图后再授权提交。', ' to prepare a local patch and PR draft. Review the diff and screenshots before authorizing submission.')}
       </p>
     </>
   )

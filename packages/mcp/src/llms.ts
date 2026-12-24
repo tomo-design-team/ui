@@ -17,6 +17,7 @@ export function generateLlmsTxt(index: RegistryIndex, baseUrl = index.homepage):
     '- Use match_screen or search_components to find an item. Request its source with includeCode.',
     '- Run npx shadcn@latest add ' + root + '/r/<slug>.json to install an item.',
     '- Use get_skill for theming, glass, brand, mobile layout and verification.',
+    '- Read get_skill({topic:"contribute"}) to prepare a local patch and PR draft for Tomo UI.',
     '- Read get_skill({topic:"tomo-sync"}) and use export_tomo_archive to create a new .tomo file.',
     '- Discover Tomo IP with search_components({query:"",kind:"brand"}) and get_skill({topic:"brand"}).',
     '',

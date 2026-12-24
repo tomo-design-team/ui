@@ -1,6 +1,6 @@
 ---
 name: tomo-ui
-description: Use when composing React interfaces from the Tomo UI registry, adding Tomo IP artwork, avatars, logos or brand demos, choosing appearance and motion, or exporting editable .tomo designs.
+description: Use when composing React interfaces from the Tomo UI registry, preparing a contribution to Tomo UI, adding Tomo IP artwork, avatars, logos or brand demos, choosing appearance and motion, or exporting editable .tomo designs.
 ---
 
 # Tomo UI
@@ -91,6 +91,18 @@ On a component, block or template detail page, choose **Export .tomo** to save t
 If your MCP catalog provides a preview or renderer for an entry, call `export_tomo_archive` with a new `.tomo` output path. Set `target: "tomo"` on the frame. Check `audit.ok`, page and frame counts, named layers and token references. Use inline CSS, local SVG and `data-name` on editable layers. Keep scripts, event handlers, external fonts and network images out of the frame.
 
 For an open Tomo project, choose **Copy MCP** in the detail page’s **.tomo designs** section. Inspect the destination, existing themes, frame ID and revision before applying the copied plan. Merge project tokens before calling `set_tokens`, then use `write_html` for the selected frame.
+
+## Contribute
+
+When asked to share an improvement, prepare one focused change for [tomo-design-team/ui](https://github.com/tomo-design-team/ui) on `main`. Read its `CONTRIBUTING.md`. Keep the patch and PR draft local by default. Only push, upload files or open a PR with explicit authorization for that action and destination.
+
+1. **Find the closest item.** Describe the reusable behavior without project details. Use `match_screen` and `search_components` or search the source catalogs directly. Compare props and dependencies. Keep the existing slug for an improvement. For a new item, explain the gap and choose a unique kebab-case slug.
+2. **Extract a small example.** Move product decisions into props and callbacks. Use synthetic data and semantic tokens from `@tomo-design/tokens`. Remove private dependencies, internal URLs, credentials, external scripts and restricted assets from code, examples and screenshots. Confirm the contributor can share the result under the MIT License.
+3. **Choose a contribution path.**
+   - In the UI repo, use `packages/ui/src` for components, `packages/blocks/src` for workflows and `packages/templates/src` for pages. Update the owning package's `index.ts` exports and `catalog.ts` metadata as needed. Add a demo or regression test. Regenerate the registry from source with `pnpm build:packages && pnpm build:registry && pnpm typecheck && pnpm test`.
+   - For an offline handoff, check one sanitized TSX file with `./tomo-ui check component MyButton.tsx --name my-button`. Use `./tomo-ui pack component MyButton.tsx --name my-button` only if a local ZIP is needed. Substitute the actual kind (`component`, `block` or `template`), filename and slug. The ZIP contains the original file and a manifest. Document any local imports separately.
+4. **Verify the rendered example.** Exercise light and dark modes, narrow widths, keyboard focus and `prefers-reduced-motion`. For stateful controls, check loading, empty, failure and recovery where applicable. Static checks do not test rendering.
+5. **Draft the PR.** Follow `.github/PULL_REQUEST_TEMPLATE.md`. Include the kind, slug, anonymized use case, changes to props or dependencies, a usage example and sanitized evidence. List passed, failed and unrun checks separately. Review the exact diff and attachments for private data before sharing.
 
 ## Verify
 

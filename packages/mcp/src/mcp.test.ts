@@ -104,6 +104,7 @@ describe('registry and skills', () => {
     for (const section of ['Components', 'Blocks', 'Templates']) expect(llms).toContain('## ' + section)
     expect(llms).toContain('https://example.org/ui/r/agent-dashboard.json')
     expect(llms).toContain(getSkillTopic('brand'))
+    expect(llms).toContain('get_skill({topic:"contribute"})')
     expect(llms).toContain('export_tomo_archive')
     expect(llms).not.toMatch(/cape/i)
     const sync = handlers.get_skill({ topic: 'tomo-sync' })
@@ -338,6 +339,15 @@ it('negotiates all SDK tools and validates requests over an in-memory transport'
     for (const term of ['ResponsiveWorkspace', 'MobileTabBar', 'pulse={false}', '验收步骤'])
       expect(guide).toContain(term)
     expect(guide).not.toContain('## Tomo sync')
+    const contribution = await client.callTool({ name: 'get_skill', arguments: { topic: 'contribute' } })
+    const workflow = getSkillTopic('contribute')
+    expect(contribution.content).toEqual([{ type: 'text', text: workflow }])
+    expect(workflow).toMatch(/^## Contribute\s/)
+    expect(workflow).not.toContain('## Verify')
+    for (const term of [
+      'tomo-design-team/ui', 'CONTRIBUTING.md', '.github/PULL_REQUEST_TEMPLATE.md',
+      'search_components', './tomo-ui check', './tomo-ui pack', 'pnpm build:registry', 'explicit authorization',
+    ]) expect(workflow).toContain(term)
     expect(
       (await client.callTool({ name: 'render_cape_frame', arguments: { slug: 'button', mode: 'invalid' } }))
         .isError,

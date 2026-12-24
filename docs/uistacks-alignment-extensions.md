@@ -361,3 +361,11 @@
 - 涉及 `package.json`、`apps/web/**`、`packages/{tokens,motion,ui,blocks,templates,cape-adapter,registry,mcp}/**`、`scripts/{build-brand.mjs,build-registry.ts,cape-showcase-entry.tsx,verify-brand-cli.mjs,verify-web.mjs}`、`pnpm-lock.yaml` 与 `README.md`。
 - 运行 `pnpm install` 刷新工作区锁文件后，执行 `pnpm --filter @tomo-design/tokens check:styles`、`pnpm build`、`pnpm typecheck`、`pnpm test`、`pnpm test:cli`、`pnpm verify:cli`、`pnpm build:tomo`、`pnpm build:oss` 与 `pnpm verify:web`。
 - 如需回退，直接恢复本次提交前的工作区改动（基线 `917008f`）并重新执行 `pnpm install && pnpm build`。
+
+## 15. 组件贡献与 Agent 投稿
+
+沿用 UI Stacks 的单项 PR 和 MIT 授权习惯。Tomo UI 增加跨项目复用时的查重、脱敏、目录注册、可选离线预检及 MCP 投稿指引，方便维护者按条目标识和使用场景审核改动。无需提供私有项目名称。组件运行时不采集使用数据。
+
+- `AGENTS.md`、`README.md` 和官网 `apps/web/src/pages/{DocsPage,CliGuide}.tsx` 指向投稿步骤。`CONTRIBUTING.md` 说明源文件位置与验证方式，`.github/PULL_REQUEST_TEMPLATE.md` 收集使用场景、兼容性与验证结果。
+- `packages/mcp/skills/tomo-ui/SKILL.md` 是 Agent 投稿步骤的来源。`packages/mcp/src/{skills,llms}.ts` 注册并提示 `contribute` 主题，`mcp.test.ts` 验证 MCP 调用与章节边界。默认生成本地补丁和 PR 草稿，上传、推送和开 PR 以用户授权为准。
+- 执行 `pnpm build:packages && pnpm build:registry && pnpm typecheck && pnpm test`，公开构建另验 `pnpm build:public` 与 `pnpm verify:public:web`。如需回退，一起撤回投稿入口、主题注册、模板和对应测试，重新构建并重启 MCP。现有组件与离线包格式无需迁移。

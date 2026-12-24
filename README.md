@@ -4,6 +4,14 @@ Multi-look React component system inspired by UI Stacks, built with Base UI, Tai
 
 **Website:** [tomo.kenvoai.com](https://tomo.kenvoai.com) · **License:** [MIT](LICENSE) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
+## 贡献组件 · Contribute
+
+在项目里改进了组件？先查找现有条目，再按[贡献指南](CONTRIBUTING.md)准备一个聚焦的 PR。可把下面这段话直接交给 Agent。
+
+> 按 [Tomo UI 投稿流程](packages/mcp/skills/tomo-ui/SKILL.md#contribute)整理这个组件。先查重，用合成数据提取通用示例，检查主题、键盘和窄屏表现。按 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)给我本地补丁和草稿，列出验证结果，先不上传。
+
+Agents can call `get_skill({"topic":"contribute"})` over MCP or read the [same steps on GitHub](packages/mcp/skills/tomo-ui/SKILL.md#contribute). The workflow prepares a local patch and PR draft. Sharing requires your approval.
+
 ## Packages
 
 - `@tomo-design/tokens` — 9-axis appearance engine (`standard | glass | studio`, Light/Dark, 6 Accents, 10 Backdrops, Size, Radius, Font, Contrast, Motion, Opaque) + Tomo `TokenCollection` compiler

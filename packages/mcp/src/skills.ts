@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-export const skillTopics = ['core', 'theming', 'glass', 'brand', 'mobile', 'tomo-sync', 'cape-sync', 'verify', 'all'] as const
+export const skillTopics = ['core', 'theming', 'glass', 'brand', 'mobile', 'tomo-sync', 'cape-sync', 'contribute', 'verify', 'all'] as const
 export type SkillTopic = (typeof skillTopics)[number]
 const skill = readFileSync(new URL('../skills/tomo-ui/SKILL.md', import.meta.url), 'utf8')
 const sections = new Map(
