@@ -1,0 +1,27 @@
+{
+  "retentionLimit": 3,
+  "channels": {
+    "stable": {
+      "latest": null,
+      "history": []
+    },
+    "beta": {
+      "latest": {
+        "version": "0.1.0",
+        "build": 1,
+        "notarized": false,
+        "minimumMacOS": "14.0",
+        "artifacts": [
+          {
+            "arch": "arm64",
+            "format": "dmg",
+            "path": "/releases/beta/Tomo-0.1.0-1-arm64-cfd4a51ac099.dmg",
+            "bytes": 17488849,
+            "sha256": "cfd4a51ac099f370368db31ac4a64edba95344aea609be0f42cc827a86ea4c49"
+          }
+        ]
+      },
+      "history": []
+    }
+  }
+}

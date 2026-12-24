@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { chromium } from 'playwright'
 import { unpackTomoArchive } from '../packages/cape-adapter/dist/browser.js'
 
+const manifest = '/releases/latest.json'
 const live = process.argv.includes('--live')
 const origin = 'https://tomo.kenvoai.com'
 const api = origin + '/api/contributions'
@@ -152,7 +154,10 @@ try {
   }
   await page.goto(origin, { waitUntil: 'networkidle' })
   await verify('/', '.hero-art > img')
-  assert.ok(!requests.some(name => /Page-|Detail-|Catalog-|\.zip$/.test(name)), 'Eager route download')
+  assert.ok(!requests.some(name => /Page-|Detail-|Catalog-|workbench|tomo-mac|^\/releases\/|\.zip$/i.test(name)),
+    'Eager route, preview or installer download')
+  assert.equal(await page.locator('.topbar .brand').getAttribute('aria-label'), 'Tomo 首页')
+  assert.equal(await page.locator('.topbar .brand img').getAttribute('alt'), 'Tomo')
   await page.locator('.hero-actions a[href="/components"]').click()
   await verify('/components', 'main .stage-card')
   await page.goBack()
@@ -208,8 +213,83 @@ try {
       }
     }
   }
+  await page.locator('.desktop-nav a[href="/desktop"]').click()
+  await verify('/desktop', 'iframe[data-board="05"]')
+  assert.equal((await page.reload({ waitUntil: 'networkidle' })).status(), 200)
+  await verify('/desktop', 'iframe[data-board="05"]')
+  const reads = requests.filter(path => path === manifest).length
+  assert.ok(reads > 0)
+  assert.equal(await page.locator('main h1').innerText(), 'Tomo for Mac')
+  assert.match(await page.title(), /桌面端.* · Tomo$/)
+  await verifyNavigation(page, '桌面端')
+  const scenes = page.locator('.desktop-scenes').getByRole('radio')
+  assert.equal(await scenes.count(), 3)
+  const sceneLeft = async () => (await scenes.first().boundingBox()).x
+  const left = await sceneLeft()
+  for (const [i, id] of ['05', '06', '07'].entries()) {
+    await scenes.nth(i).click()
+    const frame = page.locator('iframe[data-board="' + id + '"]')
+    await frame.waitFor()
+    assert.equal(await frame.getAttribute('sandbox'), '')
+    assert.ok(Math.abs(await sceneLeft() - left) < 1, 'Scene controls moved after selection')
+    assert.equal(await page.locator('iframe[data-board]').count(), 1)
+  }
+  const releases = page.locator('.desktop-releases')
+  const published = JSON.parse(readFileSync('apps/web/desktop-releases.json')).channels
+  const current = published.stable.latest ?? published.beta.latest
+  const unpublished = !current
+  if (current) {
+    const buttons = releases.locator('a[download]')
+    assert.deepEqual(await buttons.evaluateAll(links => links.map(link => link.href)),
+      current.artifacts.map(file => origin + file.path))
+    assert.ok((await releases.innerText()).includes(current.version))
+    assert.ok((await releases.innerText()).includes('macOS ' + current.minimumMacOS + '+'))
+    if (!published.stable.latest) assert.match(await releases.innerText(), /测试版/)
+    if (!current.notarized) assert.match(await releases.innerText(), /未经 Apple 公证/)
+    for (const [i, file] of current.artifacts.entries()) {
+      const details = releases.locator('details').nth(i)
+      await details.locator('summary').click()
+      assert.equal(await details.locator('code').innerText(), file.sha256)
+      await details.locator('summary').click()
+    }
+  }
+  if (unpublished) assert.match(await releases.innerText(), /macOS 安装包暂未开放下载/)
+  await page.locator('.language-switch').click()
+  await page.locator('html[lang="en"]').waitFor()
+  assert.doesNotMatch(await page.locator('main').innerText(), /\p{Script=Han}/u)
+  if (unpublished) assert.match(await releases.innerText(), /macOS downloads are not available yet/i)
+  if (current && !current.notarized) assert.match(await releases.innerText(), /not been notarized/)
+  await verifyNavigation(page, 'Desktop')
+  assert.equal(requests.filter(path => path === manifest).length, reads, 'Unnecessary desktop release refresh')
+  await page.locator('.desktop-preview-link').click()
+  await verify('/workbench?board=07', '.gallery-stage iframe[data-board="07"]')
+  await page.locator('.search-trigger').click()
+  const search = page.getByRole('combobox', { name: 'Search Tomo' })
+  await search.fill('mac 下载')
+  await page.getByRole('option', { name: /Tomo for Mac/ }).click()
+  await verify('/desktop', '.desktop-releases')
+  await page.locator('.language-switch').click()
+  await page.locator('html[lang="zh-CN"]').waitFor()
+  if (!live) await verifyDesktopReleases(page)
+  assert.ok(!requests.some(path => /\.(?:dmg|zip)$/i.test(path)), 'Unexpected installer request')
   if (live) {
-    for (const path of ['/assets/missing.js', '/r/missing.json', '/cli/missing.zip']) {
+    if (current) {
+      const listing = await page.request.get(origin + manifest)
+      assert.equal(listing.status(), 200)
+      assert.deepEqual((await listing.json()).channels, published)
+      assert.match(listing.headers()['cache-control'], /no-store/)
+      for (const [i, file] of current.artifacts.entries()) {
+        const [download] = await Promise.all([
+          page.waitForEvent('download'), releases.locator('a[download]').nth(i).click(),
+        ])
+        assert.equal(download.suggestedFilename(), file.path.split('/').pop())
+        const bytes = readFileSync(await download.path())
+        assert.equal(bytes.length, file.bytes)
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256)
+        console.log('Verified desktop download', download.suggestedFilename(), bytes.length, 'bytes')
+      }
+    }
+    for (const path of ['/assets/missing.js', '/r/missing.json', '/cli/missing.zip', '/releases/missing.dmg']) {
       const response = await page.request.get(origin + path)
       assert.equal(response.status(), 404, 'Missing file returned the SPA shell: ' + path)
       assert.doesNotMatch(response.headers()['cache-control'] ?? '', /immutable/)
@@ -219,4 +299,78 @@ try {
   console.log(live ? 'Live History routes passed' : 'Local History routes passed')
 } finally {
   await browser.close()
+}
+
+async function verifyNavigation(page, desktopLabel) {
+  const viewport = page.viewportSize()
+  const menu = page.locator('.menu-toggle')
+  for (const width of [320, 390, 761, 981, 1181, viewport.width]) {
+    await page.setViewportSize({ ...viewport, width })
+    const mobile = await menu.isVisible()
+    if (width <= 390 || width >= 1181) assert.equal(mobile, width <= 390, 'Unexpected menu at ' + width)
+    if (mobile) await menu.click()
+    const nav = page.locator(mobile ? '.mobile-nav' : '.desktop-nav')
+    const desktop = nav.locator('a[href="/docs/cli"] + a.active[href="/desktop"]')
+    await desktop.waitFor()
+    assert.equal(await desktop.innerText(), desktopLabel)
+    const problem = await page.locator('.topbar').evaluate(async header => {
+      await document.fonts.ready
+      if (document.documentElement.scrollWidth > innerWidth + 1) return 'Horizontal overflow'
+      const visible = [...header.querySelectorAll('a, button')].filter(el => el.getClientRects().length)
+      for (const [i, el] of visible.entries()) {
+        const a = el.getBoundingClientRect()
+        if (a.left < -1 || a.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1)
+          return 'Clipped ' + el.outerHTML
+        for (const other of visible.slice(i + 1)) {
+          const b = other.getBoundingClientRect()
+          if (a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1)
+            return 'Overlapping ' + el.outerHTML + ' and ' + other.outerHTML
+        }
+      }
+    })
+    assert.ok(!problem, desktopLabel + ' at ' + width + 'px: ' + problem)
+    if (mobile) await menu.click()
+  }
+}
+
+// These fixtures only run against the local build. Inspect links without downloading installers.
+async function verifyDesktopReleases(page) {
+  const releases = page.locator('.desktop-releases')
+  const links = releases.locator('a[download]')
+  const stable = { version: '1.2.3', artifacts: [
+    { arch: 'arm64', format: 'dmg', path: '/releases/arm64.dmg' },
+    { arch: 'x64', format: 'zip', path: '/releases/x64.zip' },
+    { arch: 'universal', format: 'dmg', path: 'https://example.org/releases/foreign.dmg' },
+  ] }
+  const beta = { version: '2.0.0-beta.1', artifacts: [
+    { arch: 'universal', format: 'dmg', path: '/releases/beta/Tomo.dmg' },
+  ] }
+  const data = (stable, beta) => ({ channels: { stable: { latest: stable }, beta: { latest: beta } } })
+  const fixtures = [data(null, null), {}, data(stable, beta)]
+  let reads = 0
+  await page.route(origin + manifest, route => route.fulfill({ json: fixtures[reads++] ?? {} }))
+  await page.reload()
+  await releases.getByText('macOS 安装包暂未开放下载').waitFor()
+  assert.equal(await links.count(), 0)
+  await page.reload()
+  const retry = releases.getByRole('button', { name: '重试' })
+  await retry.waitFor()
+  assert.equal(await links.count(), 0)
+  await retry.click()
+  const channels = releases.getByRole('radio')
+  const hrefs = () => links.evaluateAll(items => items.map(item => item.href).sort())
+  await channels.first().waitFor()
+  assert.deepEqual(await channels.allTextContents(), ['稳定版', '测试版'])
+  assert.deepEqual(await hrefs(), [origin + '/releases/arm64.dmg', origin + '/releases/x64.zip'])
+  assert.match(await links.first().innerText(), /Apple silicon.*DMG/is)
+  assert.match(await links.last().innerText(), /Intel.*ZIP/is)
+  assert.match(await releases.innerText(), /1\.2\.3/)
+  await channels.nth(1).click()
+  assert.deepEqual(await hrefs(), [origin + '/releases/beta/Tomo.dmg'])
+  assert.match(await links.innerText(), /Universal.*DMG/is)
+  assert.match(await releases.innerText(), /2\.0\.0-beta\.1/)
+  await channels.first().click()
+  assert.equal(await links.count(), 2)
+  assert.equal(reads, fixtures.length)
+  await page.unroute(origin + manifest)
 }

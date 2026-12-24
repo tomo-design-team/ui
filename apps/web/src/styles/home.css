@@ -4,7 +4,7 @@
 }
 .topbar[data-home] .header-inner { height: 68px; }
 .topbar[data-home] .desktop-nav { gap: clamp(14px, 1.9vw, 28px); font-weight: 560; }
-.topbar[data-home] .brand img { width: clamp(130px, 11.7vw, 168px); }
+.topbar[data-home] .brand img { width: clamp(99px, 8.9vw, 128px); }
 :root[data-look='glass'] .topbar[data-home] {
   top: 10px;
   width: min(1280px, 92%);
@@ -22,7 +22,7 @@
   --fg-muted: color-mix(in srgb, var(--fg) 80%, var(--select));
   --site-pill: color-mix(in srgb, var(--select) 8%, transparent);
 }
-.home {
+:is(.home, .desktop-page) {
   position: relative;
   isolation: isolate;
   --hero-ink: var(--fg);
@@ -33,10 +33,10 @@
   --hero-shadow: color-mix(in srgb, var(--select) 18%, transparent);
 }
 /* Darken bright swatches enough for white action labels in both modes. */
-:root:is([data-accent='teal'], [data-accent='orange']) .home {
+:root:is([data-accent='teal'], [data-accent='orange']) :is(.home, .desktop-page) {
   --hero-action: color-mix(in srgb, var(--select) 80%, black);
 }
-:root[data-accent='rose'] .home, :root.dark[data-accent='graphite'] .home {
+:root:is([data-accent='rose'], .dark[data-accent='graphite']) :is(.home, .desktop-page) {
   --hero-action: color-mix(in srgb, var(--select) 86%, black);
 }
 .home::before {
@@ -415,7 +415,7 @@
   :root[data-look='glass'] .topbar[data-home] { margin-top: 10px; border-radius: 18px; top: 6px; }
   :root[data-look='glass'] .topbar[data-home] .header-inner { height: 58px; padding-inline: 13px; }
   .topbar[data-home] .header-inner { height: 60px; }
-  .topbar[data-home] .brand img { width: clamp(106px, 31vw, 136px); }
+  .topbar[data-home] .brand img { width: clamp(80px, 23.5vw, 103px); }
   .topbar[data-home] .mobile-nav { border-radius: 0 0 18px 18px; background: transparent; }
   .hero { display: flex; flex-direction: column-reverse; min-height: auto; padding: 16px 0 26px; }
   .hero::before { inset: 0 -8% 44%; }

@@ -18,6 +18,7 @@ export const primaryLinks = [
   ['/templates', '模板', 'Templates'],
   ['/docs', '文档', 'Docs'],
   ['/docs/cli', 'CLI', 'CLI'],
+  ['/desktop', '桌面端', 'Desktop'],
   ['/contributions', '贡献', 'Contributions'],
 ]
 export const exploreLinks = [
@@ -55,5 +56,6 @@ export const searchIndex = Object.entries({ ...catalogs, docs }).flatMap(([kind,
   { name: 'Tomo Friends', nameEn: 'Tomo Friends', path: '/friends', section: '角色', sectionEn: 'Friends', terms: 'tomo friends tomo-friends 角色 头像 品牌 兔子 ip avatar 空工作区 搜索无结果 empty no results' },
   { name: 'Tomo 助手', nameEn: 'Tomo Assistant', path: '/assistant', section: '演示', sectionEn: 'Demo', terms: 'tomo assistant tomo-assistant agent ai 助手 审阅 代码 图表 运行示例 review chart' },
   { name: '外观实验室', nameEn: 'Appearance playground', path: '/playground', section: '实验室', sectionEn: 'Playground', terms: 'playground 实验室 主题 风格 外观 对照 standard glass studio compare theme styles tokens' },
+  { name: '桌面端下载', nameEn: 'Tomo for Mac', path: '/desktop', section: '下载', sectionEn: 'Download', terms: 'tomo for mac macos desktop app apple silicon intel installer download 桌面端 桌面版 客户端 安装包 下载' },
   { name: 'Tomo 工作台', nameEn: 'Tomo Workbench', path: '/workbench', section: '设计稿', sectionEn: 'Design', terms: '.tomo workbench 工作台 设计稿 画板 浅色 深色 组件 项目库 字体 变量 区域批注 设置 头像 下载 design boards download' },
 )

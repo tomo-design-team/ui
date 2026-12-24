@@ -187,6 +187,26 @@ describe('contribution endpoint', () => {
     expect(cache.match).toHaveBeenCalledTimes(3)
   })
 
+  it('caps edge cache hits at 15 minutes and discards aged responses', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(now)
+    const hit = (age: number) => Response.json(snapshot, {
+      headers: { 'Cache-Control': 'public, max-age=14400', Age: String(age) },
+    })
+    const match = vi.fn().mockResolvedValueOnce(hit(60)).mockResolvedValueOnce(hit(900))
+    const request = vi.fn(async () => Response.json(snapshot))
+    vi.stubGlobal('fetch', request)
+    vi.stubGlobal('caches', { default: { match, put: vi.fn(async () => undefined) } })
+    const head = await worker.fetch(new Request(origin, { method: 'HEAD' }))
+    expect(head.headers.get('cache-control')).toBe('public, max-age=900')
+    expect(head.headers.get('age')).toBe('60')
+    expect(request).not.toHaveBeenCalled()
+    const fresh = await worker.fetch(new Request(origin))
+    expect(fresh.headers.get('cache-control')).toBe('public, max-age=900')
+    expect(fresh.headers.has('age')).toBe(false)
+    expect(request).toHaveBeenCalledOnce()
+  })
+
   it('accepts a snapshot up to and including 36 hours old', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(now.getTime() + 36 * 60 * 60 * 1000)

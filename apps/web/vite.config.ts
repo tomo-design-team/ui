@@ -2,8 +2,10 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { prepareDesktopRelease } from '../../scripts/desktop-artifacts.mjs'
 
 const skill = () => readFileSync(new URL('../../packages/mcp/skills/tomo-ui/SKILL.md', import.meta.url))
 const artifact = (name: string) => readFileSync(new URL('../../.artifacts/' + name, import.meta.url))
@@ -13,6 +15,7 @@ const snapshot = new URL('../../.artifacts/contributions.json', import.meta.url)
 // Keep the standalone executable out of the browser bundle. The design data is
 // also consumed by the offline CLI and can be lazy-loaded by the web build.
 function showcaseFiles(): Plugin {
+  let desktopManifest: string | undefined
   return {
     name: 'tomo-showcase-files',
     transformIndexHtml(html) {
@@ -45,8 +48,12 @@ function showcaseFiles(): Plugin {
         })
       }
     },
-    generateBundle(_, bundle) {
-      if (process.env.TOMO_UI_PUBLIC === '1') {
+    async generateBundle(_, bundle) {
+      if (process.env.TOMO_UI_PUBLIC === '1' && !ossSingle) {
+        const desktop = await prepareDesktopRelease(
+          readFileSync(new URL('./desktop-releases.json', import.meta.url), 'utf8'), artifact)
+        desktopManifest = desktop.manifest
+        for (const [fileName, source] of desktop.files) this.emitFile({ type: 'asset', fileName, source })
         // A wildcard would also give a missing chunk's 404 a year-long cache lifetime.
         const immutable = [
           ...Object.keys(bundle).filter(path => path.startsWith('assets/')),
@@ -54,7 +61,7 @@ function showcaseFiles(): Plugin {
         ].sort().map(path => '/' + path + '\n  Cache-Control: public, max-age=31536000, immutable\n')
         this.emitFile({
           type: 'asset', fileName: '_headers',
-          source: readFileSync(new URL('./public-headers.txt', import.meta.url), 'utf8') + immutable.join(''),
+          source: readFileSync(new URL('./public-headers.txt', import.meta.url), 'utf8') + immutable.join('') + desktop.headers,
         })
         // Explicit page rewrites also support clients without Sec-Fetch-Mode: navigate.
         this.emitFile({
@@ -66,6 +73,12 @@ function showcaseFiles(): Plugin {
       for (const { path } of downloads) {
         this.emitFile({ type: 'asset', fileName: path, source: artifact(path) })
       }
+    },
+    writeBundle({ dir }) {
+      // Replace Vite's copy of the empty preview manifest only after all downloads have been written.
+      if (desktopManifest === undefined) return
+      if (!dir) throw new Error('Missing public output directory')
+      writeFileSync(join(dir, 'releases/latest.json'), desktopManifest)
     },
   }
 }

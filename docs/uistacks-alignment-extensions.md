@@ -21,6 +21,7 @@
 | 12 | 右下角调色盘与首页插画避让 | 官网 | v0.6.2 | `apps/web/src/components/AppearancePopover.tsx`、`apps/web/src/styles/` |
 | 13 | 双语排版、调色盘滚动定位与首屏资源 | 组件、官网与导出 | v0.7.0 | `packages/{tokens,ui,cape-adapter}/`、`apps/web/`、`scripts/pack-oss-bundle.mjs` |
 | 13.1 | 官网首屏分包与独立外网发布 | 官网与工具 | v0.7.1 | `apps/web/`、`scripts/`、`cli/`、`wrangler.jsonc` |
+| 13.2 | Tomo 统一入口与 Mac 桌面端 | 官网 | v0.8.0 | `apps/web/`、`scripts/` |
 | 14 | npm Scope 迁移 | 包与工具 | @tomo-design | `packages/`、`apps/web/`、`scripts/` |
 | 15 | 组件贡献与 Agent 投稿 | 社区与工具 | 贡献指南 | `CONTRIBUTING.md`、`packages/mcp/` |
 | 16 | GitHub 贡献看板 | 官网与社区 | 2026-12-24 | `apps/web/src/pages/ContributionsPage.tsx`、`worker/contributions.ts` |
@@ -343,6 +344,17 @@
 - `scripts/{build-registry.ts,build-cli.mjs,workbench.mjs}`、`packages/registry/src/public.ts`、`cli/formats_public.go` 和 `cli/internal/release/` 生成仅支持 `.tomo` 的公开目录、工作台和五平台 CLI。内网保留兼容导出。两个构建共用中间产物，需串行运行并在各自构建后立即校验。
 - 内网执行 `pnpm build`、`pnpm build:oss` 与 `pnpm verify:web`。外网用 `pnpm build:public` 自动校验公开文件，再执行 `TOMO_UI_PUBLIC=1 pnpm verify:cli` 和 `pnpm verify:public:web`。上线后运行 `node scripts/verify-public-web.mjs --live`，确认前进后退、详情页刷新、中英切换、单组件与八画板下载。
 - 回退时仅切回已通过内容检查的外网版本。首次发布如需撤下，解除该域名与新 Worker 的绑定。内网原站可独立保留，无需迁移设置或设计稿。
+
+### 13.2 Tomo 统一入口与 Mac 桌面端（v0.8.0）
+
+用户希望通过同一官网访问组件库和桌面软件。UI Stacks 的基础控件、外观与动效沿用原方案。网站主品牌、Mac 安装包分发和可编辑画板预览属于 Tomo 的产品功能。
+
+- `apps/web/public/brand/Tomo-UI-{Light,Dark}.svg` 保留文件名及兔子图形，字标统一为 Tomo。`index.html`、`src/components/{brand-kit,Shell,SearchDialog}.tsx`、`src/pages/HomePage.tsx` 和 `src/styles/{app,home}.css` 同步调整。CLI 与组件包的调用名称保持不变。
+- `src/catalog.ts`、`src/main.tsx`、`public-redirects.txt` 与 `scripts/pack-oss-bundle.mjs` 接入外网 `/desktop`、内网 `#/desktop`。桌面页使用 `public/tomo-mac.webp`，与工作台共用 `src/components/WorkbenchBoards.tsx` 和 `src/styles/board.css`。仅打开对应页面时加载画板。预览链接可通过 `?board=07` 打开指定画板，无效编号回到 05。
+- `src/pages/DesktopPage.tsx`、`src/styles/desktop.css` 与 `src/desktop-release.ts` 按 `public/releases/latest.json` 中的 stable 和 beta 清单提供下载。仅接受本站 releases 目录下明确列出的 macOS 包。同一架构优先使用 DMG。两个通道均未发布时展示预览与发布状态，读取失败时可重试。官网与 CLI 版本独立于桌面版本。正式分发前需另行核验安装包签名、公证、托管路径和发布白名单。
+- 外网安装包由 `apps/web/desktop-releases.json` 指定。使用独立的版本号、构建号、架构和 SHA-256 摘要前缀命名 DMG。将首次发布的文件放在 `.artifacts/releases/beta/` 或 `.artifacts/releases/stable/`。只将公开清单纳入版本控制。普通与离线构建继续使用空清单。
+- `scripts/desktop-artifacts.mjs` 和 `apps/web/vite.config.ts` 校验包长度和完整 SHA-256，生成同源附件和禁缓存清单。后续公开构建若本地缺包，从同一官网原路径恢复，任何校验失败均中止。下载页展示最低系统版本、架构、大小、校验值和未公证提示。上线后用 `node scripts/verify-public-web.mjs --live` 点击下载并复核实际文件。撤回时将对应通道的 latest 恢复为空或上一已验证版本，重新构建并验证清单。
+- 按 13.1 的顺序构建并回归。补跑 `pnpm test` 覆盖清单格式及路径校验，`verify-brand.mjs`、`verify-web.mjs` 和 `verify-public-web.mjs` 检查双语导航、直达刷新、切换画板、无安装包、异常重试与模拟双通道。回退时将站点入口、字标、页面路由及资源清单一起恢复至 v0.7.1。已保存设计稿与用户外观设置无须变更。
 
 ## 14. npm Scope 迁移至 `@tomo-design/*`
 

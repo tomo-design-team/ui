@@ -1,0 +1,175 @@
+.site:has(.desktop-page) { overflow-x: clip; }
+.desktop-page {
+  --desktop-glow: color-mix(in srgb, var(--select) 17%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 61fr);
+  align-items: center;
+  gap: 4%;
+  min-height: calc(100svh - 225px);
+  padding: clamp(66px, 7vw, 116px) 0;
+}
+.desktop-page::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -100px calc(50% - 50vw) 0;
+  background: radial-gradient(ellipse 54% 61% at 79% 41%, var(--desktop-glow), transparent);
+  pointer-events: none;
+}
+:root[data-look='glass'] .desktop-page::before {
+  background:
+    radial-gradient(ellipse 56% 68% at 87% 27%, color-mix(in srgb, var(--select) 31%, transparent), transparent),
+    radial-gradient(ellipse 64% 66% at 53% 52%, var(--desktop-glow), transparent),
+    linear-gradient(156deg, var(--select-soft), transparent 38%);
+}
+.desktop-intro { padding: 0 0 7% 5%; }
+.desktop-intro > img {
+  width: clamp(84px, 8.2vw, 116px);
+  height: auto;
+  margin-left: -.8%;
+  margin-bottom: 17px;
+}
+.desktop-intro h1 {
+  font-size: clamp(38px, 4.25vw, 61px);
+  font-weight: 720;
+  line-height: 1.1;
+  letter-spacing: -.055em;
+  white-space: nowrap;
+}
+.desktop-intro h1 span { color: var(--hero-accent); }
+.dark .desktop-intro h1 span { color: var(--select-text); }
+.desktop-intro > p {
+  margin: 20px 0 30px;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.8;
+  font-weight: 450;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+.desktop-links, .desktop-channels, .desktop-links a, .desktop-status, .desktop-status button {
+  display: flex;
+  align-items: center;
+}
+.desktop-links, .desktop-channels { flex-wrap: wrap; gap: 8px 20px; }
+.desktop-links a { min-height: 44px; gap: 8px; }
+.desktop-guide { font-size: 14px; font-weight: 540; }
+.desktop-guide svg:last-child { margin-left: -5px; }
+.desktop-guide:hover { color: var(--select-text); }
+.desktop-status {
+  gap: 8px;
+  margin-top: 17px;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.desktop-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .65;
+}
+.desktop-status button { gap: 5px; padding: 8px 2px; }
+.desktop-channels { font-size: 13px; color: var(--fg-muted); overflow-wrap: anywhere; }
+.desktop-downloads { display: grid; gap: 8px; margin: 14px 0; }
+.desktop-installer { width: min(100%, 290px); min-width: 0; }
+.desktop-downloads a { width: 100%; font-size: 14px; }
+.desktop-installer details, .desktop-signing-note { font-size: 13px; line-height: 1.6; color: var(--fg-muted); }
+.desktop-installer summary { cursor: pointer; padding: 8px 0 0; width: fit-content; }
+.desktop-installer summary:hover { color: var(--select-text); }
+.desktop-installer code { display: block; overflow-wrap: anywhere; user-select: all; margin-top: 6px; }
+.desktop-signing-note { margin: -4px 0 6px; text-wrap: pretty; }
+.desktop-downloads small { margin-left: auto; font-size: 11px; letter-spacing: .05em; }
+.desktop-showcase { position: relative; min-width: 0; }
+.desktop-showcase::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -17% -12%;
+  background: radial-gradient(var(--select-text) .9px, transparent 1.2px) center / 21px 21px;
+  mask-image: radial-gradient(ellipse, #000 32%, transparent 75%);
+  opacity: .28;
+}
+.desktop-window {
+  padding: clamp(5px, .55vw, 9px);
+  border: 1px solid var(--site-hairline);
+  border-radius: 22px;
+  background: var(--site-card);
+  box-shadow: 0 2px 4px #0d27550a, 0 26px 68px -20px #10265c35, 0 8px 24px -14px var(--hero-shadow);
+}
+.dark .desktop-window { box-shadow: 0 20px 64px -14px #0009; }
+:root[data-look='glass']:not([data-opaque='true']) .desktop-window {
+  background: var(--surface);
+  border-color: #ffffff66;
+  -webkit-backdrop-filter: var(--material);
+  backdrop-filter: var(--material);
+}
+.desktop-window :is(.board-window, .route-loading) {
+  border-radius: 15px;
+  aspect-ratio: 1.6;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #151a2c11;
+}
+.desktop-window .route-loading { width: 100%; padding: 8px; }
+.desktop-showcase figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 17px;
+  margin: 24px auto 0;
+  font-size: 13px;
+  color: var(--fg-muted);
+  text-align: center;
+}
+.desktop-scenes [role='radio'] { min-width: 62px; min-height: 34px; }
+/* A change of caption must not move the next click target. */
+@media (min-width: 1081px) {
+  .desktop-showcase figcaption > span { width: 18em; text-align: left; }
+  .desktop-showcase:lang(en) figcaption > span { width: 23em; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-look='glass'] .desktop-window {
+    background: var(--site-card) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (max-width: 1080px) {
+  .desktop-page { grid-template-columns: minmax(0, 37fr) minmax(0, 59fr); }
+  .desktop-intro { padding-left: 0; }
+  .desktop-links { gap: 6px 12px; }
+  .desktop-links a { font-size: 13px; }
+  .desktop-showcase figcaption { flex-direction: column; }
+}
+@media (max-width: 880px) {
+  .desktop-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(30px, 5vw, 44px);
+    padding: 36px 0 58px;
+    text-align: center;
+  }
+  .desktop-intro { padding: 0; }
+  .desktop-intro > img { width: 80px; margin: 0 auto 12px; }
+  .desktop-intro h1 { font-size: clamp(36px, 8.4vw, 54px); }
+  .desktop-intro > p { margin: 14px 0 22px; font-size: 15px; }
+  .desktop-links, .desktop-status, .desktop-channels { justify-content: center; }
+  .desktop-links { gap: 4px 18px; }
+  .desktop-downloads { justify-items: center; }
+  .desktop-installer summary { margin: auto; }
+  .desktop-status { margin-top: 12px; font-size: 12px; }
+  .desktop-showcase figcaption { margin-top: 18px; }
+  .desktop-scenes [role='radio'] { min-height: 40px; }
+}
+@media (max-width: 480px) {
+  .desktop-page { padding-top: 24px; }
+  .desktop-window { padding: 4px; border-radius: 14px; }
+  .desktop-window :is(.board-window, .route-loading) { border-radius: 10px; }
+  .desktop-intro > p { font-size: 14px; }
+  .desktop-links { column-gap: 12px; }
+  .desktop-links a { font-size: 12px; gap: 5px; }
+  .desktop-guide svg:first-child { display: none; }
+  .desktop-scenes [role='radio'] { padding-inline: 11px; }
+  .desktop-showcase:lang(en) figcaption > span { min-height: 3.1em; }
+}

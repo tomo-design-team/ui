@@ -12,7 +12,7 @@ function Brand() {
   const { t } = useLanguage()
   const { appearance } = useTomoAppearance()
   return (
-    <Link to="/" className="brand" aria-label={t('Tomo UI 首页', 'Tomo UI home')}>
+    <Link to="/" className="brand" aria-label={t('Tomo 首页', 'Tomo home')}>
       <TomoLogo mode={appearance.mode} />
     </Link>
   )
@@ -38,11 +38,11 @@ export function Shell() {
     const item = searchIndex.find(i => i.path === path)
     const link = navigation.find(([to]) => to === path)
     const name = item ? t(item.name, item.nameEn) : link && t(link[1], link[2])
-    document.title = name ? name + ' · Tomo UI' : t('Tomo UI · 多风格 React 组件库', 'Tomo UI · React components')
+    document.title = name ? name + ' · Tomo' : t('Tomo · 组件库与桌面端', 'Tomo · UI library and desktop app')
   }, [path, t])
   return (
     <>
-      <header className="topbar" data-home={path === '/' || undefined}>
+      <header className="topbar" data-home={path === '/' || path === '/desktop' || undefined}>
         <div className="wrap header-inner">
           <Brand />
           <nav aria-label={t('主导航', 'Main navigation')} className="desktop-nav">

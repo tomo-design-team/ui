@@ -1084,6 +1084,7 @@ async function verifyBootLoading(browser, { ossDir, ossBase, consoleErrors, page
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 2 })
     if (mode === 'dark') {
       await ctx.addInitScript(() => {
+        localStorage.setItem('tomo-ui-language', 'en')
         localStorage.setItem(
           'tomo-ui-appearance',
           JSON.stringify({ mode: 'dark', look: 'glass', backdrop: 'plain' }),
@@ -1139,8 +1140,9 @@ async function verifyBootLoading(browser, { ossDir, ossBase, consoleErrors, page
       assert.equal(bootState.isDark, mode === 'dark', `Boot ${mode}: unexpected html.dark state`)
       assert.equal(bootState.htmlBg, expectedBg, `Boot ${mode}: html background mismatch`)
       assert.equal(bootState.bootBg, expectedBg, `Boot ${mode}: #tomo-boot background mismatch`)
-      assert.equal(bootState.title, 'Tomo UI', `Boot ${mode}: missing brand label`)
-      assert.equal(bootState.status, '正在加载 Tomo UI…', `Boot ${mode}: unexpected status text`)
+      assert.equal(bootState.title, 'Tomo', `Boot ${mode}: missing brand label`)
+      assert.equal(bootState.status, mode === 'dark' ? 'Loading Tomo…' : '正在加载 Tomo…', `Boot ${mode}: unexpected status text`)
+      assert.equal(await page.title(), mode === 'dark' ? 'Tomo · UI library and desktop app' : 'Tomo · 组件库与桌面端')
       assert.deepEqual([bootState.svgWidth, bootState.svgHeight], [40, 40], `Boot ${mode}: emblem must be 40x40`)
 
       await page.screenshot({ path: join(outDir, screenshot), fullPage: false })
@@ -1233,11 +1235,13 @@ async function verifyBootLoading(browser, { ossDir, ossBase, consoleErrors, page
         isDark: document.documentElement.classList.contains('dark'),
         htmlBg: getComputedStyle(document.documentElement).backgroundColor,
         bootBg: boot ? getComputedStyle(boot).backgroundColor : '',
+        title: boot?.querySelector('.tomo-boot-title')?.textContent?.trim(),
         statusText: status?.textContent?.trim() ?? '',
         inlinePct: fill ? parseFloat(fill.style.width) : 0,
         renderedPct: trackW > 0 ? (fillW / trackW) * 100 : 0,
       }
     })
+    assert.equal(progressState.title, 'Tomo')
     assert.equal(progressState.isDark, true, 'OSS dark mobile boot must set html.dark before first paint')
     assert.equal(progressState.htmlBg, 'rgb(17, 17, 17)', 'OSS dark mobile html background must be #111111')
     assert.equal(progressState.bootBg, 'rgb(17, 17, 17)', 'OSS dark mobile #tomo-boot background must be #111111')
@@ -1305,7 +1309,7 @@ async function verifyBootLoading(browser, { ossDir, ossBase, consoleErrors, page
       }
     })
     assert.ok(
-      errorState.statusText.startsWith('加载 Tomo UI 失败：'),
+      errorState.statusText.startsWith('加载 Tomo 失败。'),
       `Expected clear OSS error prefix, got "${errorState.statusText}"`,
     )
     assert.equal(errorState.statusColor, 'rgb(196, 47, 53)', 'Expected muted light danger color #c42f35')
@@ -1336,6 +1340,20 @@ async function verifyBootLoading(browser, { ossDir, ossBase, consoleErrors, page
     await errorPage.goto(ossBase + '#/workbench', { waitUntil: 'commit' })
     await errorPage.locator('[data-board="05"]').waitFor()
     assert.equal(boardRequests, 2, 'Opening the same boards should reuse the loaded data')
+    const [manifest] = await Promise.all([
+      errorPage.waitForResponse(ossBase + 'releases/latest.json'),
+      errorPage.locator('.desktop-nav').getByRole('link', { name: 'Desktop', exact: true }).click(),
+    ])
+    assert.equal(manifest.status(), 200)
+    assert.ok((await manifest.json()).channels)
+    assert.equal(errorPage.url(), ossBase + '#/desktop')
+    await errorPage.getByRole('heading', { level: 1, name: 'Tomo for Mac', exact: true }).waitFor()
+    await errorPage.locator('iframe[data-board]').waitFor()
+    assert.equal(await errorPage.locator('main img[src$="tomo-mac.webp"]').evaluate(async img => {
+      await img.decode()
+      return img.src
+    }), ossBase + 'tomo-mac.webp')
+    assert.equal(boardRequests, 2, 'Desktop preview should reuse the workbench data')
     assert.equal(routeRequests, 2, 'Opening another route must reuse the route bundle')
   } finally {
     await errorCtx.close()
@@ -1790,7 +1808,7 @@ async function run() {
     }
 
     // Keep frequently used destinations in the header and demos in the footer.
-    assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['组件', '区块', '模板', '文档', 'CLI', '贡献'])
+    assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), ['组件', '区块', '模板', '文档', 'CLI', '桌面端', '贡献'])
     const navigation = page.getByRole('navigation', { name: '更多资源' })
     assert.deepEqual((await navigation.getByRole('link').allTextContents()).slice(0, 4), ['工作台', '实验室', '角色', '助手'])
     await navigation.getByRole('link', { name: '工作台', exact: true }).click()

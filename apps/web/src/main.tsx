@@ -70,6 +70,7 @@ const pages = {
   '/contributions': deferredPage(() => import('./pages/ContributionsPage').then(m => m.default), '贡献看板', 'Contributions'),
   '/friends': deferredPage(() => import('./pages/FriendsPage').then(m => m.default), 'Tomo Friends', 'Tomo Friends'),
   '/assistant': deferredPage(() => import('./pages/AssistantPage').then(m => m.default), '助手演示', 'Tomo Assistant'),
+  '/desktop': deferredPage(() => import('./pages/DesktopPage').then(m => m.default), '桌面端', 'Desktop'),
   '/workbench': deferredPage(() => import('./pages/WorkbenchPage').then(m => m.default), '工作台画板', 'Workbench'),
   '/components': ComponentsPage,
   '/components/$slug': ComponentsPage,

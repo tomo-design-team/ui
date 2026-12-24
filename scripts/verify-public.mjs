@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { readZip, unpackTomoArchive } from '../packages/cape-adapter/dist/browser.js'
 import { isPublicText } from './public-text.mjs'
+import { verifyDesktopRelease } from './desktop-artifacts.mjs'
 
 const root = 'apps/web/dist-public'
 const origin = 'https://tomo.kenvoai.com'
@@ -21,8 +22,9 @@ assert.equal(registry.homepage, origin)
 assert.ok(read('registry.json').equals(read('r/registry.json')))
 assert.equal(files.has('404.html'), false)
 const headers = read('_headers').toString()
+const desktop = verifyDesktopRelease(readFileSync('apps/web/desktop-releases.json', 'utf8'), entries, read, headers)
 const immutable = [...headers.matchAll(/^\/(.+)\n  Cache-Control: .+immutable$/gm)].map(([, path]) => path)
-assert.deepEqual(immutable.sort(), entries.filter(path => /^(assets|cli)\//.test(path)).sort())
+assert.deepEqual(immutable.sort(), entries.filter(path => /^(assets|cli)\//.test(path) || desktop.has(path)).sort())
 const rewrites = read('_redirects').toString().trim().split('\n')
 const routes = [...readFileSync('apps/web/src/main.tsx', 'utf8').matchAll(/^  '(\/[^']+)':/gm)]
   .map(([, path]) => path.replace('$slug', '*') + ' / 200')
@@ -41,7 +43,7 @@ for (const item of registry.items) {
 }
 for (const path of entries) {
   check(path, path)
-  if (/\.(?:woff2|webp|zip)$/.test(path)) continue
+  if (desktop.has(path) || /\.(?:woff2|webp|zip)$/.test(path)) continue
   assert.match(path, /(?:^_(?:headers|redirects)$|\.(?:css|js|html|svg|json|txt|md)$)/i)
   check(path, read(path).toString())
 }
@@ -72,4 +74,4 @@ for (const { path, sha256, bytes } of downloads) {
   assert.ok(binary.includes('tomo.kenvoai.com/cli'), 'Wrong CLI profile in ' + path)
 }
 console.log('Public build verified:', files.size, 'files,', registry.items.length, 'entries,',
-  frames.length, 'frames,', downloads.length, 'CLI archives')
+  frames.length, 'frames,', downloads.length, 'CLI archives,', desktop.size, 'desktop downloads')

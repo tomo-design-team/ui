@@ -135,9 +135,9 @@
     <link rel="icon" href="%BASE_URL%tomo.svg?friends" type="image/svg+xml" />
     <meta
       name="description"
-      content="面向 AI 应用的多风格 React 组件库。预览组件、区块与模板，导出可编辑的 .tomo 设计稿。"
+      content="从 React 组件、区块和模板开始，导出可编辑的 .tomo 设计稿，在 Tomo 桌面端继续设计。"
     />
-    <title>Tomo UI · React components and editable .tomo designs</title>
+    <title>Tomo · 组件库与桌面端</title>
   </head>
   <body>
     <div id="root">
@@ -146,17 +146,18 @@
           <div class="tomo-boot-mark" aria-hidden="true">
             <!--tomo-brand-mark-->
           </div>
-          <div class="tomo-boot-title">Tomo UI</div>
+          <div class="tomo-boot-title">Tomo</div>
           <div class="tomo-boot-track" aria-hidden="true">
             <div class="tomo-boot-fill"></div>
           </div>
-          <p class="tomo-boot-status">正在加载 Tomo UI…</p>
+          <p class="tomo-boot-status">正在加载 Tomo…</p>
         </div>
       </div>
     </div>
     <script>
       if (document.documentElement.lang === 'en') {
-        document.querySelector('.tomo-boot-status').textContent = 'Loading Tomo UI…';
+        document.title = 'Tomo · UI library and desktop app';
+        document.querySelector('.tomo-boot-status').textContent = 'Loading Tomo…';
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>

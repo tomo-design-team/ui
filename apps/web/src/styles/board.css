@@ -1,0 +1,21 @@
+.board-window {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 1.6;
+  width: 100%;
+  overflow: auto;
+  background: var(--canvas);
+}
+.board-window > div {
+  margin: auto;
+  overflow: hidden;
+  flex: none;
+}
+.board-window iframe {
+  border: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+  display: block;
+  max-width: none;
+  color-scheme: light;
+}

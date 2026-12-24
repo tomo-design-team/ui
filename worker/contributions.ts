@@ -20,6 +20,8 @@ export type ContributionData = {
 const api = 'https://api.github.com/repos/tomo-design-team/ui'
 const snapshotUrl = 'https://raw.githubusercontent.com/tomo-design-team/ui/contribution-data/contributions.json'
 const pageLimit = 3
+const cacheSeconds = 900
+const cacheControl = 'public, max-age=' + cacheSeconds
 const day = 86_400_000
 const windowStart = (time: number) => new Date(Math.floor(time / day) * day - 89 * day)
 
@@ -195,12 +197,15 @@ export default {
     const cache = (globalThis.caches as (CacheStorage & { default?: Cache }) | undefined)?.default
     const key = new Request(url.origin + url.pathname)
     let response = await cache?.match(key).catch(() => undefined)
+    // The edge may rewrite max-age to the zone-wide browser TTL on a cache hit.
+    // Preserve Age so a browser never grants a cached response another 15 minutes.
+    if (response && Number(response.headers.get('Age')) >= cacheSeconds) response = undefined
     if (!response) {
       try {
         const snapshot = await fetchSnapshot().catch(() => null)
         response = Response.json(snapshot ?? await fetchContributions(), {
           headers: {
-            'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff',
+            'Cache-Control': cacheControl, 'X-Content-Type-Options': 'nosniff',
             'X-Contributions-Source': snapshot ? 'actions' : 'github',
           },
         })
@@ -214,6 +219,8 @@ export default {
         } })
       }
     }
-    return request.method === 'HEAD' ? new Response(null, { headers: response.headers }) : response
+    const headers = new Headers(response.headers)
+    headers.set('Cache-Control', cacheControl)
+    return new Response(request.method === 'HEAD' ? null : response.body, { headers })
   },
 }

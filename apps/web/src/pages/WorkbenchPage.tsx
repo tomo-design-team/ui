@@ -1,12 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { Link, useRouterState } from '@tanstack/react-router'
 import {
   ArrowUpRight, Blocks, FolderOpen, Maximize2, MessageSquare, Moon,
   PanelLeft, Scan, Settings2, Sun, SwatchBook, Type, ZoomIn,
 } from 'lucide-react'
 import { Button, Dialog, IconButton } from '@tomo-design/ui'
-import { assertSafeHtml, packTomoArchive, type CapeArchiveBuildOptions, type CapeFrameSpec } from '@tomo-design/cape-adapter/browser'
-import source from 'virtual:tomo-workbench'
+import { packTomoArchive, type CapeArchiveBuildOptions } from '@tomo-design/cape-adapter/browser'
+import { Board, WorkbenchProject } from '../components/WorkbenchBoards'
 import { DesignDownload } from '../components/DesignDownload'
 import { download } from '../components/design'
 import { useLanguage } from '../locale'
@@ -23,93 +23,15 @@ const shortcuts: Record<string, [typeof Sun, string, string, string]> = {
   '08': [Settings2, '画布设置', 'Settings', 'Canvas preferences'],
 }
 
-let cachedProject = typeof source === 'string' ? undefined : source
-
-async function loadProject(url: string, signal: AbortSignal): Promise<CapeArchiveBuildOptions> {
-  const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error('Workbench HTTP ' + response.status)
-  const bytes = new Uint8Array(await response.arrayBuffer())
-  // Some hosts already decode the payload via Content-Encoding.
-  const body = bytes[0] === 0x1f && bytes[1] === 0x8b
-    ? new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-    : bytes
-  const project: CapeArchiveBuildOptions = await new Response(body).json()
-  const frames = project.pages.flatMap((page) => page.frames)
-  if (!frames.length || !Array.isArray(project.tokens?.tokens)) throw new Error('Invalid workbench')
-  for (const frame of frames) assertSafeHtml(frame.html)
-  return project
-}
-
 export default function WorkbenchPage() {
-  const { t } = useLanguage()
-  const [project, setProject] = useState(cachedProject)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => {
-    if (project || failed || typeof source !== 'string') return
-    const controller = new AbortController()
-    const { signal } = controller
-    loadProject(source, signal).then(
-      (value) => {
-        if (signal.aborted) return
-        cachedProject = value
-        setProject(value)
-      },
-      () => {
-        if (!signal.aborted) setFailed(true)
-      },
-    )
-    return () => controller.abort()
-  }, [project, failed])
-
-  if (project) return <Gallery project={project} />
-  if (failed) return (
-    <div role="alert" className="route-loading">
-      <p>{t('工作台画板加载失败', 'Failed to load workbench boards')}</p>
-      <Button onClick={() => setFailed(false)}>{t('重试', 'Retry')}</Button>
-    </div>
-  )
-  return (
-    <div role="status" className="route-loading">
-      <div className="route-loading-track" aria-hidden="true">
-        <div className="route-loading-fill" />
-      </div>
-      <p className="route-loading-label">{t('正在打开工作台画板', 'Opening Workbench')}…</p>
-    </div>
-  )
+  const board = useRouterState({ select: (state) => state.location.search.board })
+  const initial = typeof board === 'string' && Object.hasOwn(shortcuts, board) ? board : '05'
+  return <WorkbenchProject>{project => <Gallery key={initial} project={project} initial={initial} />}</WorkbenchProject>
 }
 
-function Board({ frame, original, title }: { frame: CapeFrameSpec; original: boolean; title: string }) {
-  const host = useRef<HTMLDivElement>(null)
-  const [fit, setFit] = useState(0)
-  useLayoutEffect(() => {
-    const el = host.current!
-    const resize = () => setFit(Math.min(el.clientWidth / frame.width, el.clientHeight / frame.height, 1))
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [frame])
-  const scale = original ? 1 : fit
-  return (
-    <div className="board-window" ref={host} tabIndex={original ? 0 : -1} aria-label={title}>
-      <div style={{ width: frame.width * scale, height: frame.height * scale }}>
-        <iframe
-          key={frame.id}
-          sandbox=""
-          tabIndex={-1}
-          data-board={frame.id}
-          title={title}
-          srcDoc={frame.html}
-          style={{ width: frame.width, height: frame.height, transform: 'scale(' + scale + ')' }}
-        />
-      </div>
-    </div>
-  )
-}
-
-function Gallery({ project }: { project: CapeArchiveBuildOptions }) {
+function Gallery({ project, initial }: { project: CapeArchiveBuildOptions; initial: string }) {
   const { t } = useLanguage()
-  const [id, select] = useState('05')
+  const [id, select] = useState(initial)
   const [original, setOriginal] = useState(false)
   const [wide, setWide] = useState(false)
   const boards = project.pages.flatMap((page) => page.frames).map((frame) => {

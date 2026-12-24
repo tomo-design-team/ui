@@ -38,7 +38,7 @@ function bundle(names) {
   return Buffer.from('export default function(define) {\n' + modules.join('\n') + '\n}')
 }
 const routes = readdirSync(assetsDir).filter(name => name.endsWith('.js') && name !== 'app.js').sort()
-assert.ok(routes.includes('ComponentsPage.js') && routes.includes('WorkbenchPage.js'))
+assert.ok(routes.includes('ComponentsPage.js') && routes.includes('WorkbenchPage.js') && routes.includes('DesktopPage.js'))
 const rawJs = bundle(['app.js'])
 const rawRoutes = bundle(routes)
 const gzRoutes = gzipSync(rawRoutes, { level: 9 })
@@ -146,10 +146,11 @@ ${description}
 ${title}
 </head>
 <body>
-<div id="root"><div id="tomo-boot" role="status" aria-live="polite"><div class="tomo-boot-stack"><div class="tomo-boot-mark" aria-hidden="true">${brandMark}</div><div class="tomo-boot-title">Tomo UI</div><div class="tomo-boot-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6"><div class="tomo-boot-fill" style="width:6%"></div></div><p class="tomo-boot-status">正在加载资源…</p></div></div></div>
+<div id="root"><div id="tomo-boot" role="status" aria-live="polite"><div class="tomo-boot-stack"><div class="tomo-boot-mark" aria-hidden="true">${brandMark}</div><div class="tomo-boot-title">Tomo</div><div class="tomo-boot-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6"><div class="tomo-boot-fill" style="width:6%"></div></div><p class="tomo-boot-status">正在加载资源…</p></div></div></div>
 <script>
 (async () => {
   const t = (zh, en) => document.documentElement.lang === 'en' ? en : zh;
+  if (document.documentElement.lang === 'en') document.title = 'Tomo · UI library and desktop app';
   const boot = document.getElementById('tomo-boot');
   const stack = boot ? boot.querySelector('.tomo-boot-stack') : null;
   const track = boot ? boot.querySelector('.tomo-boot-track') : null;
@@ -232,7 +233,7 @@ ${title}
     const style = document.createElement('style');
     style.textContent = cssText;
     document.head.appendChild(style);
-    setProgress(98, t('正在启动 Tomo UI…', 'Starting Tomo UI…'));
+    setProgress(98, t('正在启动 Tomo…', 'Starting Tomo…'));
     resolve('./app');
   } catch (err) {
     failed = true;
@@ -240,7 +241,7 @@ ${title}
     if (boot) {
       boot.dataset.state = 'error';
       boot.setAttribute('role', 'alert');
-      if (status) status.textContent = t('加载 Tomo UI 失败：', 'Failed to load Tomo UI. ') + reason;
+      if (status) status.textContent = t('加载 Tomo 失败。', 'Failed to load Tomo. ') + reason;
       if (stack && !stack.querySelector('.tomo-boot-retry')) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -251,7 +252,7 @@ ${title}
       }
     } else {
       const root = document.getElementById('root');
-      if (root) root.textContent = t('加载 Tomo UI 失败：', 'Failed to load Tomo UI. ') + reason;
+      if (root) root.textContent = t('加载 Tomo 失败。', 'Failed to load Tomo. ') + reason;
     }
     console.error(err);
   }
@@ -294,7 +295,7 @@ const registryFiles = readdirSync(join(ossDir, 'r')).filter(name => name.endsWit
 const fontFiles = readdirSync(join(ossDir, 'fonts')).sort().map(name => 'fonts/' + name)
 const avatars = brandFiles.filter(name => /^brand\/\d+-/.test(name)).map(name => name.replace('brand/', 'avatars/'))
 const uploadSet = [
-  ...cliFiles, 'llms.txt', 'SKILL.md', 'tomo.svg', ...brandFiles, ...avatars, ...fontFiles,
+  ...cliFiles, 'releases/latest.json', 'tomo-mac.webp', 'llms.txt', 'SKILL.md', 'tomo.svg', ...brandFiles, ...avatars, ...fontFiles,
   'registry.json', ...registryFiles, 'assets/' + cssName, ...compressed, 'index.html',
 ]
 assert.equal(new Set(uploadSet).size, allFiles.length, 'Unlisted files in the OSS build')

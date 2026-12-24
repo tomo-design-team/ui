@@ -69,5 +69,5 @@ export function TomoLogo({
   mode = 'light', mark = false, ...props
 }: ImageProps & { mode?: 'light' | 'dark'; mark?: boolean }) {
   return <img src={mark ? art.logo : mode === 'dark' ? art.darkLogo : art.lightLogo}
-    alt="Tomo UI" width={mark ? 32 : 145} height={32} {...props} />
+    alt="Tomo" width={mark ? 32 : 110} height={32} {...props} />
 }

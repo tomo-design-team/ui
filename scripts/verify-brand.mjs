@@ -116,7 +116,12 @@ export async function verifyHeroMode(page, dark) {
   assert.ok((await page.locator('.hero-cursor img').getAttribute('src')).endsWith('-' + role + '.webp'))
   assert.equal(await page.locator('.hero').getAttribute('data-mode'), dark ? 'dark' : 'light')
   assert.equal(await page.locator('.hero-title').count(), dark ? 1 : 0)
-  assert.match(await page.locator('.topbar .brand img').getAttribute('src'), dark ? /Dark\.svg$/ : /Light\.svg$/)
+  const logo = page.locator('.topbar .brand img')
+  assert.match(await logo.getAttribute('src'), dark ? /Dark\.svg$/ : /Light\.svg$/)
+  assert.deepEqual(await logo.evaluate(async img => {
+    await img.decode()
+    return [img.alt, img.naturalWidth, img.naturalHeight]
+  }), ['Tomo', 220, 64])
 }
 
 async function verifyEnglishHero(page, mobile) {
@@ -167,6 +172,7 @@ async function verifyLanguage(page, mobile) {
   assert.equal(await root.getAttribute('lang'), 'zh-CN')
   assert.equal(await language.getAttribute('aria-label'), '切换到英文')
   const chineseHeading = await hero.innerText()
+  assert.equal(await page.title(), 'Tomo · 组件库与桌面端')
   assert.match(chineseHeading, /\p{Script=Han}/u)
   const original = await appearance()
   const dark = await root.evaluate(el => el.classList.contains('dark'))
@@ -175,14 +181,16 @@ async function verifyLanguage(page, mobile) {
   assert.equal(await language.getAttribute('aria-label'), 'Switch to Chinese')
   assert.doesNotMatch(await hero.innerText(), /\p{Script=Han}/u)
   assert.match(await hero.innerText(), /[a-z]/i)
-  assert.doesNotMatch(await page.locator('.desktop-nav').textContent(), /\p{Script=Han}/u)
+  assert.equal(await page.title(), 'Tomo · UI library and desktop app')
+  const destinations = ['Components', 'Blocks', 'Templates', 'Docs', 'CLI', 'Desktop', 'Contributions']
+  assert.deepEqual(await page.locator('.desktop-nav a').allTextContents(), destinations)
   await verifyEnglishHero(page, mobile)
   if (mobile) {
     const menu = page.getByRole('button', { name: 'Toggle navigation' })
     await menu.tap()
     const links = page.getByRole('navigation', { name: 'Mobile navigation' })
     await links.waitFor()
-    assert.doesNotMatch(await links.innerText(), /\p{Script=Han}/u)
+    assert.deepEqual(await links.getByRole('link').allTextContents(), destinations)
     await menu.tap()
   }
   assert.deepEqual(await appearance(), original)
@@ -335,7 +343,7 @@ export async function verifyBrand(page, base, mobile = false) {
   await button('重置').click()
   await page.locator('.ta-welcome').waitFor()
   await button('全局搜索').click()
-  const query = page.getByRole('combobox', { name: '搜索组件、区块、模板或文档' })
+  const query = page.getByRole('combobox', { name: '搜索 Tomo', exact: true })
   await query.fill('zzz-no-such-tomo-component')
   await decode('.search-empty img')
   await button('清空关键词').click()

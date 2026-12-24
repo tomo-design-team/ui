@@ -5,6 +5,7 @@
 /docs / 200
 /friends / 200
 /assistant / 200
+/desktop / 200
 /workbench / 200
 /playground / 200
 /components/* / 200

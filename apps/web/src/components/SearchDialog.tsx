@@ -47,11 +47,11 @@ export function SearchDialog() {
       trigger={
         <button className="tool-pill search-trigger" aria-label={t('全局搜索', 'Global search')}>
           <Search size={16} />
-          <span>{t('搜索组件', 'Search')}</span>
+          <span>{t('搜索 Tomo', 'Search')}</span>
           <Kbd>⌘ K</Kbd>
         </button>
       }
-      title={t('搜索 Tomo UI', 'Search Tomo UI')}
+      title={t('搜索 Tomo', 'Search Tomo')}
       className="search-dialog"
     >
       <div className="row search-field">
@@ -60,11 +60,11 @@ export function SearchDialog() {
           ref={input}
           autoFocus
           role="combobox"
-          aria-label={t('搜索组件、区块、模板或文档', 'Search components, blocks, templates or docs')}
+          aria-label={t('搜索 Tomo', 'Search Tomo')}
           aria-expanded
           aria-controls="results"
           aria-activedescendant={results[active] ? 'result-' + active : undefined}
-          placeholder={t('搜索组件、区块、模板或文档…', 'Search components, blocks, templates or docs…')}
+          placeholder={t('搜索组件、模板、文档或桌面端…', 'Search components, templates, docs or desktop…')}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)

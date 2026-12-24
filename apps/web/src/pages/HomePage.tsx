@@ -236,7 +236,7 @@ function Hero() {
       <div className="hero-copy">
         {dark && (
           <div className="hero-title" aria-hidden="true">
-            Tomo <span>UI<i /><i /><i /><i /></span>
+            <span>Tomo<i /><i /><i /><i /></span>
           </div>
         )}
         <h1>{t('一起做一套', 'Build a UI ')}<span>{t('可进化的 UI', 'that evolves')}
