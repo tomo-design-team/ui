@@ -31,7 +31,7 @@ describe('public UI activity', () => {
       const url = new URL(String(input))
       expect(url.origin).toBe('https://api.github.com')
       expect(url.searchParams.get('per_page')).toBe('100')
-      expect(init?.redirect).toBe('error')
+      expect(init?.redirect).toBe('manual')
       if (url.pathname.endsWith('/commits')) {
         expect(url.pathname).toBe('/repos/tomo-design-team/ui/commits')
         expect(url.searchParams.get('sha')).toBe('main')
@@ -122,7 +122,8 @@ describe('public UI activity', () => {
 
   it('rejects failed or malformed upstream responses instead of reporting zero activity', async () => {
     for (const invalid of [Response.json({}), Response.json([{ ...pull, number: -1 }]),
-      Response.json([{ ...pull, created_at: null }]), new Response('rate limited', { status: 403 })]) {
+      Response.json([{ ...pull, created_at: null }]), Response.redirect('https://example.org/unexpected'),
+      new Response('rate limited', { status: 403 })]) {
       await expect(fetchContributions({ now, fetch: async input =>
         String(input).includes('/pulls?') ? invalid : Response.json([]),
       })).rejects.toThrow()

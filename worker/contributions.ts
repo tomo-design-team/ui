@@ -83,7 +83,9 @@ export async function fetchContributions(options: Options = {}): Promise<Contrib
       query.set('page', String(page))
       const response = await request(api + '/' + kind + '?' + query, {
         headers: { 'User-Agent': 'Tomo-UI-Contributions', Accept: 'application/vnd.github+json' },
-        redirect: 'error', signal,
+        // Workers can reject redirect: 'error' before sending the request.
+        // Reject 3xx below, without following the Location header.
+        redirect: 'manual', signal,
       })
       if (response.status !== 200) throw new Error('GitHub ' + kind + ' returned ' + response.status)
       const rows: unknown = await response.json()
