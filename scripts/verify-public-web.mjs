@@ -8,6 +8,7 @@ import { unpackTomoArchive } from '../packages/cape-adapter/dist/browser.js'
 const manifest = '/releases/latest.json'
 const live = process.argv.includes('--live')
 const origin = 'https://tomo.kenvoai.com'
+const repository = 'https://github.com/tomo-design-team/ui'
 const api = origin + '/api/contributions'
 const root = 'apps/web/dist-public'
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -35,7 +36,7 @@ async function verifyContributions(page, verify) {
   const feed = page.locator('[data-feed] [role="radio"]')
   const activity = page.locator('[data-activity] a[href]')
   const refresh = page.locator('button[data-refresh]')
-  const repo = 'https://github.com/tomo-design-team/ui/'
+  const repo = repository + '/'
   const fallback = page.locator('[data-source="snapshot"], [data-source="unavailable"]').first()
   const counts = async () => Promise.all(['authors', 'commits', 'open', 'merged'].map(async key => {
     const text = await page.locator('[data-metric="' + key + '"] strong').innerText()
@@ -158,6 +159,7 @@ try {
     'Eager route, preview or installer download')
   assert.equal(await page.locator('.topbar .brand').getAttribute('aria-label'), 'Tomo 首页')
   assert.equal(await page.locator('.topbar .brand img').getAttribute('alt'), 'Tomo')
+  await verifyRepositoryLink(page)
   await page.locator('.hero-actions a[href="/components"]').click()
   await verify('/components', 'main .stage-card')
   await page.goBack()
@@ -168,6 +170,7 @@ try {
   await verify('/', '.hero')
   await page.setViewportSize({ width: 761, height: 840 })
   await page.locator('.language-switch').click()
+  await verifyRepositoryLink(page)
   await page.evaluate(() => document.fonts.ready.then(() => true))
   assert.ok(await page.evaluate(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect()
@@ -301,11 +304,26 @@ try {
   await browser.close()
 }
 
+async function verifyRepositoryLink(page) {
+  const link = page.locator('.header-tools').getByRole('link', { name: /GitHub/i })
+  assert.equal(await link.count(), 1)
+  const label = await page.locator('html').getAttribute('lang') === 'en'
+    ? 'View Tomo UI on GitHub' : '在 GitHub 查看 Tomo UI 仓库'
+  assert.equal(await link.getAttribute('aria-label'), label)
+  assert.equal(await link.getAttribute('title'), label)
+  assert.ok(await link.isVisible(), 'GitHub link hidden at ' + page.viewportSize().width + 'px')
+  assert.equal(await link.getAttribute('href'), repository)
+  assert.equal(await link.getAttribute('target'), '_blank')
+  const rel = (await link.getAttribute('rel') ?? '').split(/\s+/)
+  assert.ok(rel.includes('noopener') && rel.includes('noreferrer'))
+}
+
 async function verifyNavigation(page, desktopLabel) {
   const viewport = page.viewportSize()
   const menu = page.locator('.menu-toggle')
-  for (const width of [320, 390, 761, 981, 1181, viewport.width]) {
+  for (const width of [320, 390, 760, 761, 821, 881, 981, 1181, viewport.width]) {
     await page.setViewportSize({ ...viewport, width })
+    await verifyRepositoryLink(page)
     const mobile = await menu.isVisible()
     if (width <= 390 || width >= 1181) assert.equal(mobile, width <= 390, 'Unexpected menu at ' + width)
     if (mobile) await menu.click()

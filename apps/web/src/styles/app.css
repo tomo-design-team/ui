@@ -292,20 +292,25 @@ nav a.active {
 .header-tools {
   justify-self: end;
 }
+.github-link,
 .language-switch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   height: 36px;
+  border-radius: 10px;
+}
+.github-link { width: 36px; }
+.github-link:hover,
+.language-switch:hover { background: var(--site-pill); }
+.language-switch {
+  gap: 5px;
   min-width: 56px;
   padding: 0 7px;
   font-size: 13px;
   font-weight: 550;
   white-space: nowrap;
-  border-radius: 10px;
 }
-.language-switch:hover { background: var(--site-pill); }
 .language-switch span { min-width: 2em; }
 .header-inner > .brand { justify-self: start; }
 .tool-pill {
@@ -1656,6 +1661,7 @@ nav a.active {
   .appearance-popover { width: calc(100vw - 24px); }
   .palette-tabs [role='tab'] { padding-inline: 3px; font-size: 12px; }
   .swatch-row { gap: 6px; }
+  .header-tools { gap: 2px; }
   .language-switch { padding-inline: 3px; }
   .setting [role='radiogroup'] {
     font-size: 11px;

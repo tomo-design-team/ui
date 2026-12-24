@@ -237,6 +237,10 @@ async function verifyLanguage(page, mobile) {
   // Keyboard users reach the palette before tabbing through every live demo.
   await language.focus()
   await page.keyboard.press('Tab')
+  const github = page.locator('.header-tools a:focus')
+  assert.equal(await github.getAttribute('aria-label'), 'View Tomo UI on GitHub')
+  assert.equal(await github.getAttribute('href'), 'https://github.com/tomo-design-team/ui')
+  await page.keyboard.press('Tab')
   if (await page.locator('.menu-toggle').isVisible()) await page.keyboard.press('Tab')
   assert.equal(await page.locator('.appearance-fab:focus').count(), 1)
   await page.keyboard.press('Enter')

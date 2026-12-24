@@ -389,6 +389,7 @@
 
 为追踪跨项目回流的组件，Tomo UI 增加公开仓库的贡献统计、PR 关联和投稿入口。扩展范围是官网与 GitHub 数据接入，沿用 UI Stacks 对齐的基础控件、主题变量和动效。官网组合已有的 StatCard、SegmentedControl、MetricTrendChart 和品牌插画，英文首页在窄平板上缩小导航间距和字号，以容纳新增入口。
 
+- 为方便访客从任意页面查看源码，`apps/web/src/components/Shell.tsx` 在语言切换旁常显 GitHub 图标，使用中英文提示，在新标签页打开公开的 `tomo-design-team/ui` 仓库。`apps/web/src/styles/{app,home}.css` 调整窄屏间距，英文窄平板在首页和下载页保留语言文字、收起语言图标。`scripts/verify-public-web.mjs` 检查链接和布局。回退时移除该链接、对应样式及断言，贡献看板仍可独立使用。
 - `apps/web/src/{main.tsx,catalog.ts,contributions.ts,pages/ContributionsPage.tsx,styles/contributions.css,styles/home.css}` 与 `apps/web/public-redirects.txt` 提供中英文入口、直达与刷新。按 UTC 日聚合提交与新建 PR，按当前状态分类，目录统计直接读三个 catalog。贡献指南、PR 模板和 Agent Skill 约定单个 kind 和 slug。
 - `wrangler.jsonc` 与 `worker/contributions.ts` 在外网站点增加只读同源接口，限定公开 UI 仓库。只保留活动标识、日期、可展示的标题和账号、PR 状态及有效的模板字段。通过 `scripts/public-text.mjs` 与公开构建共用文本检查。由 `scripts/snapshot-contributions.mjs` 和 `apps/web/vite.config.ts` 提供可选的构建快照。静态离线版本不请求接口。
 - 为避免 GitHub 拒绝共享出口的匿名请求，`.github/workflows/contributions.yml` 由主分支推送、PR 状态或内容变化及每日定时任务触发。仅运行受信任的主分支脚本，将清洗后的 JSON 发布到独立的 `contribution-data` 分支。Worker 优先读此文件。回退时可停用该工作流，保留已有统计历史。
