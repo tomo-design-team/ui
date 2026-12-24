@@ -2,6 +2,8 @@
 
 Multi-look React component system inspired by UI Stacks, built with Base UI, Tailwind CSS v4, Motion, and Lucide — featuring a single source of truth for React apps, Showcase website, shadcn-compatible Registry, editable `.tomo` designs, and AI MCP server.
 
+**Website:** [tomo.kenvoai.com](https://tomo.kenvoai.com) · **License:** [MIT](LICENSE) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+
 ## Packages
 
 - `@tomo-design/tokens` — 9-axis appearance engine (`standard | glass | studio`, Light/Dark, 6 Accents, 10 Backdrops, Size, Radius, Font, Contrast, Motion, Opaque) + Tomo `TokenCollection` compiler
