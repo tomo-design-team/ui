@@ -1,0 +1,61 @@
+name: Update contribution dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, edited, closed]
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: contribution-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'tomo-design-team/ui' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Never check out a PR head or interpolate PR fields into shell commands.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/snapshot-contributions.mjs
+            /scripts/public-text.mjs
+            /worker/contributions.ts
+            /package.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Collect public activity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/snapshot-contributions.mjs
+      - name: Publish only the filtered JSON on a separate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/contribution-data
+          set --
+          existing=$(git ls-remote origin "$ref")
+          if [[ -n "$existing" ]]; then
+            git fetch --no-tags --depth=1 origin "$ref"
+            set -- -p "$(git rev-parse FETCH_HEAD)"
+          fi
+          blob=$(git hash-object -w .artifacts/contributions.json)
+          tree=$(printf '100644 blob %s\tcontributions.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" "$@" -m 'Refresh public contribution data')
+          git push origin "${commit}:$ref"

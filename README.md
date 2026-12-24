@@ -126,4 +126,6 @@ pnpm verify:web
 
 从公开仓库 `tomo-design-team/ui` 的干净检出构建，确保站点和 CLI 的源码版本可在 GitHub 查到。发布前可用已登录的 GitHub CLI 执行 `pnpm snapshot:contributions`，再执行 `pnpm build:public`、`TOMO_UI_PUBLIC=1 pnpm verify:cli` 和 `pnpm verify:public:web`。普通构建无须 GitHub 登录。快照只保存在忽略的 `.artifacts/` 目录中，构建时随看板按需加载。
 
-公开站的 `/api/contributions` 匿名读取这个公开仓库，成功后缓存 15 分钟。每类活动最多读取 300 条，未读完时页面会明确提示。接口不可用时显示带采集时间的上次结果或快照，没有数据则显示暂不可用。贡献人数按可展示的 GitHub 账号去重，排除机器人和未关联账号。接口不返回邮箱、提交正文或 PR 正文。
+[GitHub Actions](.github/workflows/contributions.yml) 在 `main` 收到推送、PR 新建、重新打开、编辑或关闭时更新统计，每天按 UTC 刷新一次日期。流程仅运行 `main` 上的采集脚本，使用本次运行的临时凭据，只向 `contribution-data` 分支写入清洗后的 JSON。该分支的更新不计入看板。
+
+公开站的 `/api/contributions` 优先读取这份 JSON，文件不可用或超过 36 小时时尝试匿名访问 GitHub API，成功后缓存 15 分钟。每类活动最多读取 300 条，未读完时页面会明确提示。接口不可用时显示带采集时间的上次结果或快照，没有数据则显示暂不可用。贡献人数按可展示的 GitHub 账号去重，排除机器人和未关联账号。接口不返回邮箱、提交正文或 PR 正文。

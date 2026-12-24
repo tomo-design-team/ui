@@ -379,4 +379,5 @@
 
 - `apps/web/src/{main.tsx,catalog.ts,contributions.ts,pages/ContributionsPage.tsx,styles/contributions.css,styles/home.css}` 与 `apps/web/public-redirects.txt` 提供中英文入口、直达与刷新。按 UTC 日聚合提交与新建 PR，按当前状态分类，目录统计直接读三个 catalog。贡献指南、PR 模板和 Agent Skill 约定单个 kind 和 slug。
 - `wrangler.jsonc` 与 `worker/contributions.ts` 在外网站点增加只读同源接口，限定公开 UI 仓库。只保留活动标识、日期、可展示的标题和账号、PR 状态及有效的模板字段。通过 `scripts/public-text.mjs` 与公开构建共用文本检查。由 `scripts/snapshot-contributions.mjs` 和 `apps/web/vite.config.ts` 提供可选的构建快照。静态离线版本不请求接口。
+- 为避免 GitHub 拒绝共享出口的匿名请求，`.github/workflows/contributions.yml` 由主分支推送、PR 状态或内容变化及每日定时任务触发。仅运行受信任的主分支脚本，将清洗后的 JSON 发布到独立的 `contribution-data` 分支。Worker 优先读此文件。回退时可停用该工作流，保留已有统计历史。
 - 运行 `pnpm typecheck`、`pnpm test` 与 README 中的外网构建和校验，部署后用 `node scripts/verify-public-web.mjs --live` 核验。回退时一起恢复前一版静态站点和 Worker 配置，无需迁移用户数据或变更 GitHub 权限。
